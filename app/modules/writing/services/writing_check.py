@@ -8,6 +8,7 @@ as if it were done.
 """
 
 import re
+import unicodedata
 
 from app.modules.writing.schemas import WritingAction
 
@@ -38,6 +39,7 @@ PROBLEMS = {
     "lead_in": "kết quả có lời dẫn ở đầu; chỉ trả về văn bản đã viết",
     "copied_request": "kết quả chỉ chép lại yêu cầu, chưa viết văn bản nào",
     "draft_wrong_language": "kết quả chưa viết bằng ngôn ngữ được yêu cầu",
+    "invented_detail": "kết quả có ngày, giờ, số hoặc thứ trong tuần mà yêu cầu không nói; chỉ dùng những gì có trong yêu cầu, thiếu thì để chỗ trống như [Ngày], [Giờ], [Địa điểm]",
 }
 DRAFT_MAX_WORDS = 150
 LEAD_IN = re.compile(r'^(?:day la|duoi day la|sau day la|here is|here are|here\'s|chac chan roi|tat nhien)\b')
@@ -121,6 +123,8 @@ def _draft_problem(request: str, result: str, language: str | None, vietnamese_r
         return "lead_in"
     if _same(request, result):
         return "copied_request"
+    if invented_detail(request, result):
+        return "invented_detail"
     target = (language or "").strip()
     if target == "English" and len(VIETNAMESE.findall(result)) > 2:
         return "draft_wrong_language"
@@ -129,6 +133,57 @@ def _draft_problem(request: str, result: str, language: str | None, vietnamese_r
     if (target == "Vietnamese" or not target and vietnamese_request) and not VIETNAMESE.search(result):
         return "language_changed"
     return None
+
+
+BLANK = re.compile(r"\[[^\]]*\]")
+FOLDED_NUMBER = {"mot": 1, "hai": 2, "ba": 3, "bon": 4, "tu": 4, "nam": 5, "lam": 5, "sau": 6, "bay": 7,
+                 "tam": 8, "chin": 9, "muoi": 10}
+SPOKEN_NUMBER = re.compile(rf"\b(?:{'|'.join(FOLDED_NUMBER)})(?:\s+(?:{'|'.join(FOLDED_NUMBER)}))*\b")
+RESULT_NUMBER = {"một": 1, "mốt": 1, "hai": 2, "ba": 3, "bốn": 4, "tư": 4, "năm": 5, "lăm": 5, "sáu": 6,
+                 "bảy": 7, "tám": 8, "chín": 9, "mười": 10, "mươi": 10}
+RESULT_WORDS = rf"(?:{'|'.join(RESULT_NUMBER)})(?:\s+(?:{'|'.join(RESULT_NUMBER)}))*"
+SPOKEN_TIME = re.compile(rf"(?<!\w)(?:lúc|ngày)\s+(?P<after>{RESULT_WORDS})(?!\w)|(?<!\w)(?P<before>{RESULT_WORDS})\s+giờ(?!\w)")
+WEEKDAY_IN_RESULT = re.compile(
+    r"(?<!lần )(?<!điều )(?<!bước )(?<!người )(?<!ngày )(?<!năm )(?<!\w)thứ\s+(hai|ba|tư|năm|sáu|bảy)(?!\w)|(?<!\w)chủ\s+nhật(?!\w)"
+)
+WEEKDAY_DIGIT = re.compile(r"\b(?:thu\s*|t)([2-7])\b")
+ENGLISH_DAYS = {"monday": "hai", "tuesday": "ba", "wednesday": "tu", "thursday": "nam", "friday": "sau",
+                "saturday": "bay", "sunday": "chu nhat"}
+
+
+def _spoken_value(words: list[int]) -> int:
+    total, current = 0, 0
+    for value in words:
+        if value == 10:
+            total, current = total + (current * 10 if current else 10), 0
+        else:
+            current = value
+    return total + current
+
+
+def _requested(request: str) -> tuple[set[str], set[str]]:
+    folded = _fold(request)
+    numbers = {str(int(number)) for number in re.findall(r"\d+", request)}
+    numbers |= {str(_spoken_value([FOLDED_NUMBER[word] for word in match.group(0).split()]))
+                for match in SPOKEN_NUMBER.finditer(folded)}
+    days = {match.group(1) or match.group(2) for match in DAY_IN_SOURCE.finditer(folded)}
+    days |= {list(WEEKDAYS)[int(match.group(1)) - 2] for match in WEEKDAY_DIGIT.finditer(folded)}
+    days |= {day for name, day in ENGLISH_DAYS.items() if re.search(rf"\b{name}\b", folded)}
+    return numbers, days
+
+
+def invented_detail(request: str, result: str) -> bool:
+    numbers, days = _requested(request)
+    text = unicodedata.normalize("NFC", BLANK.sub(" ", result)).casefold()
+    if any(str(int(number)) not in numbers for number in re.findall(r"\d+", text)):
+        return True
+    for match in SPOKEN_TIME.finditer(text):
+        words = (match.group("after") or match.group("before")).split()
+        if str(_spoken_value([RESULT_NUMBER[word] for word in words])) not in numbers:
+            return True
+    named = {"chu nhat" if match.group(1) is None else _fold(match.group(1)) for match in WEEKDAY_IN_RESULT.finditer(text)}
+    named |= {day for name, day in ENGLISH_DAYS.items() if re.search(rf"\b{name}\b", text)}
+    return bool(named - days)
 
 
 # thứ Hai … Chủ nhật → (English, Japanese) names; "thứ Năm" is Thursday.
@@ -140,8 +195,6 @@ DAY_IN_SOURCE = re.compile(r"\b(?:thu (hai|ba|tu|nam|sau|bay)|(chu nhat))\b")
 
 
 def _fold(text: str) -> str:
-    import unicodedata
-
     text = unicodedata.normalize("NFD", text).casefold().replace("đ", "d")
     return "".join(char for char in text if unicodedata.category(char) != "Mn")
 

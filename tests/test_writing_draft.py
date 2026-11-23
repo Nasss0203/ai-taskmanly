@@ -134,3 +134,45 @@ def test_a_good_draft_is_returned() -> None:
     response = asyncio.run(WritingService(llm_provider=provider).process(
         WritingRequest(action=WritingAction.DRAFT, text=REQUEST)))
     assert response.result == GOOD
+
+
+MEETING = "soạn thông báo họp lúc 9 giờ sáng thứ hai"
+
+
+@pytest.mark.parametrize("request_text, result, problem", [
+    (REQUEST, "Chủ nhật này ngày 10/4 cả nhóm ra sân đá bóng nhé!", "invented_detail"),
+    (REQUEST, "Sáng chủ nhật cả nhóm ra sân lúc 7h30 nhé!", "invented_detail"),
+    (REQUEST, "Sáng chủ nhật này mình cùng ra sân [Địa điểm] lúc [Giờ] nhé!", None),
+    ("viết email xin nghỉ phép 2 ngày", "Kính gửi anh, em xin phép nghỉ 2 ngày vì việc gia đình.", None),
+    ("viết email xin nghỉ phép hai ngày", "Kính gửi anh, em xin phép nghỉ 2 ngày vì việc gia đình.", None),
+    (MEETING, "Mời cả nhóm họp lúc 9 giờ sáng thứ Hai tại phòng họp.", None),
+    (MEETING, "Mời cả nhóm họp lúc 9 giờ sáng thứ Ba tại phòng họp.", "invented_detail"),
+    ("viết lời xin lỗi vì đến họp muộn", "Mình xin lỗi vì đến họp muộn hôm thứ Bảy.", "invented_detail"),
+    (REQUEST, "Sáng chủ nhật mọi người ra sân lúc bảy giờ sáng nhé!", "invented_detail"),
+    (REQUEST, "Sáng chủ nhật mọi người có mặt ở sân trước mười giờ nhé!", "invented_detail"),
+    (MEETING, "Mời cả nhóm họp lúc chín giờ sáng thứ Hai.", None),
+    ("viết lời xin lỗi vì đến họp muộn", "Mình thành thật xin lỗi, đây là lần thứ hai mình đến muộn.", None),
+    ("nhờ bạn soạn đoạn giới thiệu bản thân để đi phỏng vấn", "Em là sinh viên năm thứ ba ngành [Ngành].", None),
+])
+def test_a_draft_must_not_invent_dates_times_or_numbers(request_text, result, problem) -> None:
+    assert writing_problem(WritingAction.DRAFT, request_text, result, None) == problem
+
+
+def test_an_english_draft_must_not_invent_a_weekday() -> None:
+    request = "viết một đoạn ngắn bằng tiếng Anh chào mừng thành viên mới"
+    assert writing_problem(WritingAction.DRAFT, request, "Welcome to the team! See you on Saturday.", "English") \
+        == "invented_detail"
+    assert writing_problem(WritingAction.DRAFT, request, "Welcome to the team!", "English") is None
+
+
+def test_a_draft_inventing_details_twice_is_not_done() -> None:
+    provider = FakeLLMProvider(["Chủ nhật ngày 10/4 ra sân lúc 7h30 nhé!"] * 2)
+    with pytest.raises(WritingNotDoneError):
+        asyncio.run(WritingService(llm_provider=provider).process(
+            WritingRequest(action=WritingAction.DRAFT, text=REQUEST)))
+    assert len(provider.calls) == 2
+
+
+def test_draft_prompt_asks_for_blanks_instead_of_invented_details() -> None:
+    system, _ = build_writing_prompt(WritingAction.DRAFT, REQUEST, None)
+    assert "[Ngày]" in system and "[Giờ]" in system and "[Địa điểm]" in system
