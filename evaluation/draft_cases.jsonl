@@ -43,3 +43,4 @@
 {"id": "n11", "group": "DRAFT_NEAR", "text": "viết tiếp đoạn này", "selection": true, "open_page": false, "intent": "WRITING", "action": "CONTINUE"}
 {"id": "n12", "group": "DRAFT_NEAR", "text": "mình muốn viết lại đoạn này", "selection": false, "open_page": false, "intent": "UNCLEAR", "action": null, "note": "D-91/d19 (2026-11-23): có lời dẫn nhưng không phải DRAFT, giữ hành vi cũ"}
 {"id": "n13", "group": "DRAFT_NEAR", "text": "tôi cần viết vào trang Họp nhóm một đoạn tóm tắt", "selection": false, "open_page": false, "intent": "MODIFY_PAGE", "action": null, "note": "D-91/d19 (2026-11-23): có lời dẫn nhưng không phải DRAFT, giữ hành vi cũ"}
+{"id": "n14", "group": "DRAFT_NEAR", "text": "mình muốn soạn kế hoạch họp tuần", "selection": false, "open_page": false, "intent": "UNCLEAR", "action": null, "note": "D-91/d19 (2026-11-23): không phải DRAFT; luật tạo trang chưa bỏ lời dẫn nên hỏi lại (tôi chốt giữ hỏi lại)"}
