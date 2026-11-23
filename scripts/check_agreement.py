@@ -78,7 +78,8 @@ def collect_cases(be: Path) -> list[dict[str, Any]]:
     for line in (ROOT / "evaluation" / "generation_cases.jsonl").read_text(encoding="utf-8").splitlines():
         case = json.loads(line) if line.strip() else None
         if case and case.get("capability") == "planner":
-            cases.append(current(f"gen:{case['id']}", case["instruction"], case["context"], False))
+            cases.append(current(f"gen:{case['id']}", case["instruction"], case["context"],
+                                 bool(case["expect"].get("refuse"))))
     admission = json.loads((be / BE_COPY.parent / "ai-modification-admission.cases.json").read_text(encoding="utf-8"))
     for name, items in admission.items():
         if isinstance(items, list):
@@ -268,6 +269,15 @@ async def main(args: argparse.Namespace) -> int:
     lagging = [row for row in rows if row["disagreements"]]
     for row in lagging:
         print(row["id"], ",".join(row["disagreements"]), row["text"])
+    drafted = {case["id"] for case in previous["cases"] if case["kind"] == "modify"
+               and (case["fastapi"].get("plan") or {}).get("status") == "PLAN_READY"} if previous else set()
+    lost = [row for row in rows if row["id"] in drafted and not row.get("refuse")
+            and (row["fastapi"]["plan"] or {}).get("status") != "PLAN_READY"]
+    if lost:
+        print(f"{len(lost)} câu không thuộc nhóm phải chặn bị mất nháp:", file=sys.stderr)
+        for row in lost:
+            print(" ", row["id"], row["text"], file=sys.stderr)
+        return 1
     accepted = set(args.accept_known or [])
     new = [row for row in lagging if previous is not None and row["id"] not in was_known | accepted]
     if new:

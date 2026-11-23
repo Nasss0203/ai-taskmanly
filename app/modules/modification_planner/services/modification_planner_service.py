@@ -8,7 +8,7 @@ from typing import Any, NoReturn
 
 from pydantic import TypeAdapter, ValidationError
 
-from app.core.exceptions import InvalidLLMResponseError
+from app.core.exceptions import DraftNotDoneError, InvalidLLMResponseError
 from app.llm.base import (
     LLMGenerationResult,
     LLMProvider,
@@ -47,6 +47,7 @@ from app.modules.modification_planner.services.database_rows import (
     plan_database_rows,
     plan_rows_and_blocks,
 )
+from app.modules.modification_planner.services.edit_refusal import refused_edit
 from app.modules.modification_planner.services.explicit_content import mentions_position, parse_explicit_blocks
 from app.modules.modification_planner.services.explicit_plan import EXPLICIT_CONTENT_MODEL, plan_explicit_content
 from app.modules.modification_planner.services.missing_target import MISSING_TARGET_MODEL, plan_missing_target
@@ -154,6 +155,10 @@ class ModificationPlannerService:
         normalized = normalize_instruction(request.instruction)
         if normalized != request.instruction:
             request = request.model_copy(update={"instruction": normalized})
+        refused = refused_edit(request.instruction, request.context.page.title)
+        if refused is not None:
+            logger.info("modification_planner_refused group=%s", refused)
+            raise DraftNotDoneError(refused)
         # Ticks, text edits and deletes of existing blocks are matched by rules,
         # never by the model (kế hoạch tích to-do, sửa chữ block, xoá block).
         for plan_by_rules, model in (

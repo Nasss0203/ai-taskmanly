@@ -255,6 +255,7 @@ def load_cases(path: Path, ids: set[str] | None, capability: str) -> list[dict[s
 
 
 async def run_case(case: dict[str, Any], services: dict[str, Any], repeat: int) -> dict[str, Any]:
+    from app.core.exceptions import DraftNotDoneError
     from app.modules.modification_planner.schemas.modification_planner_schema import ModificationPlannerRequest
     from app.modules.page_composition.schemas.page_composition_schema import PageCompositionRequest
 
@@ -271,10 +272,16 @@ async def run_case(case: dict[str, Any], services: dict[str, Any], repeat: int) 
                 failed = check_composition(output, case["expect"])
             else:
                 context = CONTEXTS[case["context"]]
-                response = await services["planner"].process(
-                    ModificationPlannerRequest(instruction=case["instruction"], context=context))
-                output = response.result.model_dump(mode="json")
-                failed = check_plan(output, case["expect"], context)
+                try:
+                    response = await services["planner"].process(
+                        ModificationPlannerRequest(instruction=case["instruction"], context=context))
+                except DraftNotDoneError:
+                    if not case["expect"].get("refuse"):
+                        raise
+                    output, failed = {}, []
+                else:
+                    output = response.result.model_dump(mode="json")
+                    failed = ["refuse"] if case["expect"].get("refuse") else check_plan(output, case["expect"], context)
             runs.append({"ok": not failed, "failed": failed, "seconds": round(perf_counter() - started, 2),
                          **({"output": output} if failed else {})})  # Keep failing outputs for diagnosis.
         except Exception as exc:  # A provider/validation error is what users see as 502/504.

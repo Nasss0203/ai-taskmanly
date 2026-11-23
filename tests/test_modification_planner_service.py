@@ -2501,7 +2501,7 @@ TOPIC_ONLY_STEPS = [
 @pytest.mark.parametrize(("instruction", "topic"), [
     ("thêm checklist ôn tập môn Anh", "Ôn tập môn Anh"),                   # gp16 live output
     ("hãy thêm checklist ôn tập môn Anh vào cuối trang nhé", "Ôn tập môn Anh"),
-    ("thêm checklist ôn tập môn Anh vào trang Ôn thi cuối kỳ", "Ôn tập môn Anh"),
+    ("thêm checklist ôn tập môn Anh vào trang Release Plan", "Ôn tập môn Anh"),
     ("add a checklist packing for the beach at the end of the page", "Packing for the beach"),
 ])
 def test_topic_only_checklist_keeps_one_todo_named_by_the_user(instruction: str, topic: str) -> None:
