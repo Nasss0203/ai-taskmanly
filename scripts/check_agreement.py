@@ -277,7 +277,7 @@ async def main(args: argparse.Namespace) -> int:
         return 1
     if args.write:
         known = {row["id"] for row in lagging}
-        baseline = previous["knownBaseline"] if previous else len(known)
+        baseline = min(previous["knownBaseline"], len(known)) if previous else len(known)
         text = json.dumps(stored(rows, known, baseline), ensure_ascii=False, indent=1) + "\n"
         CASES_FILE.write_text(text, encoding="utf-8")
         (args.be / BE_COPY).write_text(text, encoding="utf-8")
