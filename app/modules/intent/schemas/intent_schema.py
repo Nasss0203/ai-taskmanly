@@ -8,7 +8,7 @@ ModelIntentType = Literal['CREATE_PAGE', 'MODIFY_PAGE', 'WRITING', 'OTHER', 'UNC
 IntentType = Literal['CREATE_PAGE', 'MODIFY_PAGE', 'WRITING', 'OTHER', 'UNCLEAR', 'PAGE_QUESTION']
 QuestionKind = Literal['TODO_STATUS', 'DATABASE_COUNT', 'SUMMARY', 'FREE']
 PageName = Annotated[str, Field(min_length=1, max_length=255)]
-WritingActionName = Literal['IMPROVE', 'SHORTEN', 'EXPAND', 'SUMMARIZE', 'CONTINUE', 'TRANSLATE']
+WritingActionName = Literal['IMPROVE', 'SHORTEN', 'EXPAND', 'SUMMARIZE', 'CONTINUE', 'TRANSLATE', 'DRAFT']
 Language = Annotated[str, Field(min_length=1, max_length=100)]
 
 
@@ -39,8 +39,8 @@ class IntentExtraction(BaseModel):
         if self.intent == 'WRITING':
             if self.writingAction is None:
                 raise ValueError('WRITING requires a supported action.')
-            if self.writingAction != 'TRANSLATE' and self.language is not None:
-                raise ValueError('Only TRANSLATE may specify language.')
+            if self.writingAction not in ('TRANSLATE', 'DRAFT') and self.language is not None:
+                raise ValueError('Only TRANSLATE and DRAFT may specify language.')
         elif self.writingAction is not None or self.language is not None:
             raise ValueError('Non-Writing intent must not carry action or language.')
         if self.language is not None and not self.language.strip():

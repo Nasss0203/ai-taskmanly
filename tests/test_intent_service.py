@@ -56,7 +56,7 @@ def run(source, responses=(), **context):
     ('Mở trang Release 2.0', {}, 'OTHER', None, None),
     ('Cho tôi xem trang Release 2.0', {}, 'OTHER', None, None),
     ('Xoá toàn bộ workspace', {}, 'OTHER', None, None),
-    ('Viết email xin nghỉ phép', {}, 'OTHER', None, None),
+    ('Viết email xin nghỉ phép', {}, 'WRITING', 'DRAFT', None),
     ('Chuyển thành gạch đầu dòng', {'selectedText': 'Source'}, 'OTHER', None, None),
     ('Giải thích đoạn này', {'selectedText': 'Source'}, 'OTHER', None, None),
     ('Dịch', {'selectedText': 'Source'}, 'UNCLEAR', None, None),

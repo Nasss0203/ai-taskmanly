@@ -1,0 +1,31 @@
+{"id": "d01", "group": "DRAFT", "text": "viết một đoạn ngắn mời mọi người đi đá bóng sáng chủ nhật", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d02", "group": "DRAFT", "text": "viết email xin nghỉ phép 2 ngày", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d03", "group": "DRAFT", "text": "Viết một đoạn giới thiệu Taskmanly", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d04", "group": "DRAFT", "text": "soạn thông báo họp tuần sau vào 9 giờ sáng thứ hai", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d05", "group": "DRAFT", "text": "viết lời chúc sinh nhật cho chị Lan", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d06", "group": "DRAFT", "text": "soạn tin nhắn nhắc cả nhóm nộp báo cáo trước thứ sáu", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d07", "group": "DRAFT", "text": "viết giúp mình lời cảm ơn khách hàng đã ủng hộ cửa hàng", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d08", "group": "DRAFT", "text": "bạn viết cho tôi một bức thư xin lỗi khách vì giao hàng trễ", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d09", "group": "DRAFT", "text": "soạn email gửi thầy xin gia hạn bài tập", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d10", "group": "DRAFT", "text": "viết bài đăng facebook quảng cáo quán cà phê mới mở", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d11", "group": "DRAFT", "text": "viết thông báo nghỉ lễ 30/4 cho nhân viên", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d12", "group": "DRAFT", "text": "viết một đoạn ngắn bằng tiếng Anh chào mừng thành viên mới", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT", "language": "English"}
+{"id": "d13", "group": "DRAFT", "text": "soạn lời mời dự tiệc tất niên công ty", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d14", "group": "DRAFT", "text": "viết lời xin lỗi vì đến họp muộn", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d15", "group": "DRAFT", "text": "nhờ bạn soạn đoạn giới thiệu bản thân để đi phỏng vấn", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d16", "group": "DRAFT", "text": "viết tin nhắn chúc mừng năm mới gửi đồng nghiệp", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d17", "group": "DRAFT", "text": "viết đoạn văn ngắn kể về chuyến đi Đà Lạt", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d18", "group": "DRAFT", "text": "soạn thông báo tuyển cộng tác viên viết bài", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d19", "group": "DRAFT", "text": "mình muốn viết email cảm ơn đối tác sau buổi gặp", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "d20", "group": "DRAFT", "text": "viết thư mời phụ huynh họp lớp cuối năm", "selection": false, "open_page": false, "intent": "WRITING", "action": "DRAFT"}
+{"id": "n01", "group": "DRAFT_NEAR", "text": "soạn kế hoạch họp tuần", "selection": false, "open_page": false, "intent": "CREATE_PAGE", "action": null}
+{"id": "n02", "group": "DRAFT_NEAR", "text": "Soạn tài liệu hướng dẫn dùng Git cho team", "selection": false, "open_page": false, "intent": "CREATE_PAGE", "action": null}
+{"id": "n03", "group": "DRAFT_NEAR", "text": "soạn tài liệu quy trình nhận hàng cho kho", "selection": false, "open_page": false, "intent": "CREATE_PAGE", "action": null}
+{"id": "n04", "group": "DRAFT_NEAR", "text": "viết vào trang Thử AI một đoạn ngắn mời mọi người đi đá bóng", "selection": false, "open_page": false, "intent": "MODIFY_PAGE", "action": null}
+{"id": "n05", "group": "DRAFT_NEAR", "text": "ở trang Họp nhóm viết thêm một đoạn tóm tắt buổi họp", "selection": false, "open_page": false, "intent": "MODIFY_PAGE", "action": null}
+{"id": "n06", "group": "DRAFT_NEAR", "text": "viết lại cho lịch sự hơn câu mai tụi mày ra sân sớm nha đừng để tao chờ", "selection": false, "open_page": false, "intent": "WRITING", "action": "IMPROVE"}
+{"id": "n07", "group": "DRAFT_NEAR", "text": "viết lại cho hay hơn", "selection": true, "open_page": false, "intent": "WRITING", "action": "IMPROVE"}
+{"id": "n08", "group": "DRAFT_NEAR", "text": "Viết lại cho hay hơn", "selection": false, "open_page": false, "intent": "UNCLEAR", "action": null}
+{"id": "n09", "group": "DRAFT_NEAR", "text": "viết đi", "selection": false, "open_page": false, "intent": "UNCLEAR", "action": null}
+{"id": "n10", "group": "DRAFT_NEAR", "text": "dịch sang tiếng Anh chúc mọi người cuối tuần vui vẻ", "selection": false, "open_page": false, "intent": "WRITING", "action": "TRANSLATE", "language": "English"}
+{"id": "n11", "group": "DRAFT_NEAR", "text": "viết tiếp đoạn này", "selection": true, "open_page": false, "intent": "WRITING", "action": "CONTINUE"}

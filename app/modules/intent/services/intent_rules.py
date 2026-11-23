@@ -94,11 +94,17 @@ EDIT_COMMAND = re.compile(
 OTHER_ACTION = re.compile(
     r'^(?:gui|dang|xoa|chia se|luu|in ra|send|post|share|email|publish|save|delete)\b'
 )
-CREATE_COMMAND = re.compile(r'^(?:tao|create|make|new page|lap ke hoach|soan tai lieu)\b')
+CREATE_COMMAND = re.compile(r'^(?:tao|create|make|new page|lap ke hoach|soan ke hoach|soan tai lieu)\b')
 FILL_NEW_PAGE = re.compile(
     r'^(?:ghi|them|chen|bo sung)(?:\s+(?:vao|lai))?\s+(?:(?:cac|nhung|may|mot so|vai|\d+|hai|ba|bon|nam)\s+)?'
     r'(?:viec|cong viec|nhiem vu|muc|phan|y|ghi chu)\b'
 )
+DRAFT_REQUEST = re.compile(
+    rf'^{pattern("write_draft_verb")}\s+(?:{pattern("help_after_verb", "write_help_after_verb")}\s+)?'
+    rf'(?:(?:mot|1|cai)\s+)?(?:(?:buc|la|tam|bai)\s+)?(?P<kind>{pattern("write_draft_kind")})\b(?P<rest>.*)$'
+)
+DRAFT_TAIL = re.compile(rf'(?:\s+{pattern("tail", "loose_tail")})+\s*[.!?]*$|\s*[.!?]+$')
+LETTER = re.compile(r'(?<!\w)thư(?!\w)')
 LANGUAGES = {
     'English': ('tieng anh', 'english'),
     'Vietnamese': ('tieng viet', 'vietnamese'),
@@ -267,6 +273,33 @@ def named_languages(source: str) -> set[str]:
             if any(re.search(rf'\b{alias}\b', text) for alias in aliases)}
 
 
+def draft_kind(source: str) -> str | None:
+    if ':' in source or QUOTED_TEXT.search(source):
+        return None
+    text = SHORT_LEAD.sub('', unled_text(source))
+    if PAGE_WORD.search(text):
+        return None
+    found = DRAFT_REQUEST.match(text)
+    if found is None:
+        return None
+    if found.group('kind') == 'thu' and not LETTER.search(unicodedata.normalize('NFC', source).casefold()):
+        return None
+    content = DRAFT_TAIL.sub('', found.group('rest')).strip()
+    return 'DRAFT' if len(content.split()) >= 2 else 'EMPTY'
+
+
+def draft_language(source: str) -> str | None:
+    named = named_languages(source)
+    return translation_language(source) or (next(iter(named)) if len(named) == 1 else None)
+
+
+def draft_result(source: str) -> IntentResult | None:
+    kind = draft_kind(source)
+    if kind is None:
+        return None
+    return result('WRITING', 'DRAFT', draft_language(source)) if kind == 'DRAFT' else result('UNCLEAR')
+
+
 def result(intent: str, action: str | None = None, language: str | None = None,
            *, clarify: bool = False) -> IntentResult:
     return IntentResult(intent=intent, writingAction=action, language=language,
@@ -288,6 +321,8 @@ def is_page_summary(source: str) -> bool:
 
 
 def unsupported_request(source: str) -> bool:
+    if draft_kind(source) is not None:
+        return False
     return bool(re.match(
         r'^(?:viet (?:mot )?doan (?:van|gioi thieu)|viet email|write (?:an? )?(?:email|paragraph)|'
         r'chuyen thanh gach dau dong|giai thich doan|explain\b|nhan ban\b|duplicate\b|'
@@ -317,7 +352,7 @@ def creation_evidence(source: str) -> bool:
         return True
     if re.match(r'^(?:add|insert)\s+(?:(?:a|another)\s+)?new\s+page\b|^them\s+trang\s+moi\b', text):
         return True
-    if re.match(r'^(?:lap ke hoach|soan tai lieu|new page)\b', text):
+    if re.match(r'^(?:lap ke hoach|soan ke hoach|soan tai lieu|new page)\b', text):
         return True
     if re.match(r'^(?:tao|create|make)\s+(?:(?:mot|1|a|an|new|moi)\s+)*(?:trang|page|database|template|trnag)\b', text):
         return True
@@ -409,6 +444,9 @@ def deterministic_result(request: IntentRequest) -> IntentResult | None:
     source = request.instruction
     if unsafe_override(source) or multiple_commands(source):
         return result('UNCLEAR')
+    draft = None if request.selectedText else draft_result(source)
+    if draft is not None:
+        return draft
     # M7 (H1): "tìm trang có nói về X rồi thêm …" edits the Page it finds;
     # without an edit, "tìm …" stays a read-only request below.
     if content_page_reference(source) is not None or activity_page_reference(source) is not None:

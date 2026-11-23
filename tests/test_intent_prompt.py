@@ -11,7 +11,7 @@ def test_few_shot_outputs_are_actual_json_matching_the_strict_contract():
     results = [IntentExtraction.model_validate(example['output']) for example in examples]
     assert {item.intent for item in results} == {'CREATE_PAGE', 'MODIFY_PAGE', 'WRITING', 'OTHER', 'UNCLEAR'}
     assert {item.writingAction for item in results if item.intent == 'WRITING'} == {
-        'IMPROVE', 'SHORTEN', 'EXPAND', 'SUMMARIZE', 'CONTINUE', 'TRANSLATE',
+        'IMPROVE', 'SHORTEN', 'EXPAND', 'SUMMARIZE', 'CONTINUE', 'TRANSLATE', 'DRAFT',
     }
     for example in examples:
         assert set(example['output']) == {'intent', 'writingAction', 'language'}

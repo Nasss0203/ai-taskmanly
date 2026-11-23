@@ -19,6 +19,9 @@ are NOT supported by the current planner. Never turn them into insertion.
 WRITING: process selected/inline source text using exactly one supported action:
 IMPROVE, SHORTEN, EXPAND, SUMMARIZE, CONTINUE, TRANSLATE.
 TRANSLATE requires a target language stated in the original instruction.
+DRAFT: write new short text (paragraph, email, letter, invitation, announcement,
+message, wishes, post, thanks, apology) from the request itself, without source
+text and without naming a Page. language is set only when the request names one.
 OTHER: information, read/view/search requests, greetings or unsupported capability.
 UNCLEAR: missing source/target/action/language, uncertain meaning or mixed commands.
 Do not promote a read-only question into a Page edit. Do not invent an action.
@@ -27,7 +30,7 @@ answered by rules before you; if one still reaches you, return OTHER.
 For non-WRITING intents set writingAction and language to null.
 Use literal JSON null, never the string "null" or an empty string. Never
 choose a Writing action just to fill a non-WRITING result. For Writing
-actions other than TRANSLATE, language must also be literal JSON null.
+actions other than TRANSLATE and DRAFT, language must also be literal JSON null.
 Multiple capabilities or different target Pages require UNCLEAR.
 
 Examples: each output is a complete JSON object. Return only the output.
@@ -50,6 +53,7 @@ Examples: each output is a complete JSON object. Return only the output.
 {"instruction":"Viết tiếp","hasSelection":true,"output":{"intent":"WRITING","writingAction":"CONTINUE","language":null}}
 {"instruction":"chuyển phần này thành tiếng Nhật giúp mình","hasSelection":true,"output":{"intent":"WRITING","writingAction":"TRANSLATE","language":"Japanese"}}
 {"instruction":"gom lại vài ý chính của đoạn này","hasSelection":true,"output":{"intent":"WRITING","writingAction":"SUMMARIZE","language":null}}
+{"instruction":"viết email xin nghỉ phép 2 ngày","output":{"intent":"WRITING","writingAction":"DRAFT","language":null}}
 {"instruction":"Dịch câu Hello sang tiếng Việt","output":{"intent":"WRITING","writingAction":"TRANSLATE","language":"Vietnamese"}}
 {"instruction":"Read page Project Notes","output":{"intent":"OTHER","writingAction":null,"language":null}}
 {"instruction":"Lên kế hoạch là gì?","output":{"intent":"OTHER","writingAction":null,"language":null}}

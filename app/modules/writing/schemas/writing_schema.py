@@ -12,6 +12,7 @@ class WritingAction(str, Enum):
     SUMMARIZE = "SUMMARIZE"
     TRANSLATE = "TRANSLATE"
     CONTINUE = "CONTINUE"
+    DRAFT = "DRAFT"
 
 
 class WritingRequest(BaseModel):

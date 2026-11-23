@@ -12,6 +12,7 @@ from app.modules.intent.services.intent_rules import (
     creation_evidence,
     deterministic_result,
     directive_text,
+    draft_result,
     edit_evidence,
     inline_source,
     is_page_summary,
@@ -120,6 +121,9 @@ class IntentService:
                                           titles=tuple(request.pageTitles))
             return result('MODIFY_PAGE', clarify=evidence.reference_type == 'UNRESOLVED'
                           or evidence.reference_type == 'CURRENT_PAGE' and not request.currentPageId)
+        if classification.writingAction == 'DRAFT':
+            draft = None if selected else draft_result(source)
+            return draft if draft is not None and draft.intent == 'WRITING' else result('UNCLEAR')
         rule_action = writing_action(source, soft=True, selected=selected)
         if ((rule_action is not None and rule_action != classification.writingAction)
                 or not (request.selectedText or inline_source(source))
