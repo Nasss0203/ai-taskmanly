@@ -27,7 +27,7 @@ COMMAND_PREFIX = re.compile(r"^(?:(?:" + FILLER + r"|" + LEADING_PAGE + r")\s*[,
 POLITE_SUFFIX = re.compile(rf"(?:[\s,.!]+{pattern('tail', 'trailing_go')})*[\s,.!]*$")
 # The Page target ends the sentence; it is resolved elsewhere, never content.
 TARGET = re.compile(
-    r"[\s,]+(?:(?:vao|trong|o|cua|tai|on|in|to)\s+(?:the\s+)?(?:trang|page)\b"
+    r"[\s,]+(?:(?P<place>vao|trong|o|cua|tai|on|in|to)\s+(?:the\s+)?(?:trang|page)\b"
     # English: the last "on/in/to … page"; "change X to Y on Z page" keeps "to Y".
     r"|(?:on|in|to)\s+(?:the\s+)?(?:(?!\s(?:on|in|to)\s).)+?\bpage\s*[.!]*$)",
 )
@@ -70,12 +70,18 @@ class Folded:
         return self.positions[start], self.positions[end - 1] + 1
 
 
+def page_target(text: Folded, begin: int = 0) -> re.Match[str] | None:
+    return next((found for found in TARGET.finditer(text.value, begin)
+                 if found.group("place") is None
+                 or text.original(*found.span("place")).casefold() != "tải"), None)
+
+
 def command_text(instruction: str) -> str:
     """The instruction without polite words and the Page target."""
     text = Folded(unicodedata.normalize("NFC", instruction).strip())
     start = COMMAND_PREFIX.match(text.value)
     begin = start.end() if start else 0
-    target = TARGET.search(text.value, begin)
+    target = page_target(text, begin)
     end = target.start() if target else len(text.value)
     command = Folded(text.original(begin, end))
     polite = POLITE_SUFFIX.search(command.value)

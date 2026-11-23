@@ -11,7 +11,7 @@ model's draft stays.
 import re
 import unicodedata
 
-from app.modules.modification_planner.services.sentence_text import COMMAND_PREFIX, TARGET, Folded
+from app.modules.modification_planner.services.sentence_text import COMMAND_PREFIX, Folded, page_target
 from app.shared.vi_vocabulary import pattern, words
 
 # Polite words only as written: "chủ nhà" and "mang đi" keep their last word.
@@ -67,7 +67,8 @@ CLAUSE = re.compile(
 # Where the blocks go, never content: "ở cuối trang", "ngay sau to-do X", "under the X heading".
 POSITION = re.compile(
     r"\s+(?:ngay\s+)?(?:ở|o|vào|vao|trong|dưới|duoi|sau|trước|truoc|tại|tai)\s+(?:trong\s+)?"
-    r"(?:cuối|cuoi|đầu|dau|phần|phan|mục|muc|heading|tiêu đề|tieu de|dòng|dong|to-do|todo|đoạn|doan|block|toggle|"
+    r"(?:(?:cuối|cuoi|đầu|dau)(?!\s+(?:tháng|thang|tuần|tuan|năm|nam|ngày|ngay|quý|quy|kỳ|ky|buổi|buoi)(?![\w-]))"
+    r"|phần|phan|mục|muc|heading|tiêu đề|tieu de|dòng|dong|to-do|todo|đoạn|doan|block|toggle|"
     r"checklist|danh sách|danh sach|trang)(?![\w-])"
     r"|\s+(?:at|to|in|into|under|after|before|below|above|on)\s+(?:the|this)\s"
     r"|\s+(?:after|before|below|above|under)\s+",
@@ -193,7 +194,7 @@ def _command(instruction: str, page_title: str | None = None) -> tuple[str, list
     folded = Folded(text)
     prefix = COMMAND_PREFIX.match(folded.value)
     begin = prefix.end() if prefix else 0
-    target = TARGET.search(folded.value, begin)
+    target = page_target(folded, begin)
     return folded.original(begin, target.start() if target else len(folded.value)).strip(), quoted, page_end
 
 
