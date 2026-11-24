@@ -486,7 +486,7 @@ def detect_page_reference(
             remainder = trailing_edit.group("title").strip()
             later_instruction = trailing_edit.group("edit").strip()
             instruction = (
-                f"{instruction} {later_instruction}"
+                f"{instruction}; {later_instruction}"
                 if instruction else later_instruction
             )
         elif inline_edit:

@@ -96,7 +96,7 @@ from app.modules.page_intent.services.page_reference_evidence import (
         ),
         (
             "Thêm heading trong page Release 2.0, rồi thêm checklist QA",
-            "TITLE", "Release 2.0", "Thêm heading rồi thêm checklist QA",
+            "TITLE", "Release 2.0", "Thêm heading; rồi thêm checklist QA",
         ),
         (
             "Thêm checklist trong page Release 2.0, phần QA",
