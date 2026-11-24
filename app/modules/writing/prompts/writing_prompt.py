@@ -38,7 +38,10 @@ ACTION_INSTRUCTIONS = {
     WritingAction.EXPAND: (
         "Mở rộng hợp lý chỉ từ nội dung có sẵn; không tạo thêm dữ kiện mới."
     ),
-    WritingAction.SUMMARIZE: "Tóm tắt các nội dung quan trọng.",
+    WritingAction.SUMMARIZE: (
+        "Tóm tắt thành một câu ngắn, dài không quá một nửa văn bản nguồn; "
+        "chỉ giữ ý chính, không viết lại từng câu."
+    ),
     WritingAction.TRANSLATE: (
         "Dịch chính xác toàn bộ văn bản nguồn sang ngôn ngữ đích được chỉ định. "
         "Kết quả phải bằng ngôn ngữ đích; không trả nguyên văn nguồn nếu ngôn ngữ nguồn khác ngôn ngữ đích."
