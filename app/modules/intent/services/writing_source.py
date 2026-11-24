@@ -13,7 +13,7 @@ import unicodedata
 
 from app.shared.vi_vocabulary import words
 
-LEAD = tuple(words("lead", "lead_short", "let_me"))
+LEAD = tuple(words("lead", "lead_short", "let_me", "want"))
 ACTIONS = tuple(words("write_translate", "write_improve", "write_shorten", "write_expand", "write_summarize",
                       "write_continue"))
 PASSAGE = tuple(words("write_passage"))
