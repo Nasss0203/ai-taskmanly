@@ -66,14 +66,6 @@ def test_writing_action_uses_injected_provider(
             in provider.calls[0]["system_prompt"]
         )
         assert (
-            "Nếu không thể viết dài hơn mà không thêm thông tin mới, hãy giữ nguyên văn bản nguồn hoặc chỉ paraphrase rất nhẹ"
-            in provider.calls[0]["system_prompt"]
-        )
-        assert (
-            "Không bắt buộc kết quả phải dài hơn văn bản nguồn"
-            in provider.calls[0]["system_prompt"]
-        )
-        assert (
             "Việc giữ đúng nghĩa quan trọng hơn việc làm văn bản dài hơn"
             in provider.calls[0]["system_prompt"]
         )
