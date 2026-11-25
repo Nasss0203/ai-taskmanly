@@ -136,6 +136,16 @@ def compose_table_page(instruction: str) -> PageCompositionDraft | None:
     })
 
 
+def single_title_per_database(draft: PageCompositionDraft) -> PageCompositionDraft:
+    data = draft.model_dump(mode="json", exclude_none=True)
+    changed = False
+    for db in data["databases"]:
+        titles = [prop for prop in db["properties"] if prop["type"] == "TITLE"]
+        for prop in titles[1:]:
+            prop["type"], changed = "TEXT", True
+    return PageCompositionDraft.model_validate(data) if changed else draft
+
+
 def complete_databases(draft: PageCompositionDraft, instruction: str) -> PageCompositionDraft:
     if not draft.databases:
         return draft

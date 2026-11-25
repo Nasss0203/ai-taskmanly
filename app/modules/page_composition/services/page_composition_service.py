@@ -27,7 +27,11 @@ from app.modules.page_composition.services.content_lock import (
     keep_user_words,
     lock_composition_content,
 )
-from app.modules.page_composition.services.database_blocks import complete_databases, compose_table_page
+from app.modules.page_composition.services.database_blocks import (
+    complete_databases,
+    compose_table_page,
+    single_title_per_database,
+)
 from app.modules.page_composition.services.task_blocks import normalize_task_blocks
 from app.modules.page_composition.validators import (
     PageCompositionSemanticValidationError,
@@ -150,23 +154,25 @@ class PageCompositionService:
                 exc=exc,
             )
 
+        provider_name, model_name = answered_by(generation, self.llm_provider)
         logger.info(
             "page_composition_succeeded "
             "provider=%s model=%s latency_ms=%.2f",
-            self.llm_provider.provider_name,
-            self.llm_provider.model_name,
+            provider_name,
+            model_name,
             (perf_counter() - started_at) * 1000,
         )
 
-        provider_name, model_name = answered_by(generation, self.llm_provider)
         return PageCompositionResponse(
             result=complete_databases(
-                drop_unrequested_databases(
-                    keep_user_words(
-                        lock_composition_content(normalize_task_blocks(draft, request.instruction), request.instruction),
+                single_title_per_database(
+                    drop_unrequested_databases(
+                        keep_user_words(
+                            lock_composition_content(normalize_task_blocks(draft, request.instruction), request.instruction),
+                            request.instruction,
+                        ),
                         request.instruction,
                     ),
-                    request.instruction,
                 ),
                 request.instruction,
             ),
