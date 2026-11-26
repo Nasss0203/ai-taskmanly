@@ -51,6 +51,11 @@ STRUCTURE_WORD = re.compile(r"\b(?:cot|columns?)\b")
 CONTENT_REQUEST = re.compile(r"\b(?:gồm|gom|bao gồm|bao gom)\b|[:,]", re.IGNORECASE)
 LISTED_CONTENT = re.compile(r"\b(?:checklist|check list|to-?dos?|việc cần làm|viec can lam)\b", re.IGNORECASE)
 ECHO = r"(?:(?:tao|them|lap|create|add|make)\s+)?(?:(?:mot|a|an|the|new)\s+)?(?:bang|table|database)\s+"
+TABLE_LIST = re.compile(
+    r"\b(?:bảng|bang)\b[^,:]*?\s+(?:ghi|gồm|gom|với|voi|có|co)\s+(?:(?:các|cac|những|nhung)\s+)?(?P<list>[^:]+)$",
+    re.IGNORECASE,
+)
+PLACEHOLDER = re.compile(r"^\s*(?:[^:\[\]]{1,40}:\s*)?\[[^\[\]]+\]\s*$")
 
 
 def _named(name: str, key: str) -> bool:
@@ -92,6 +97,17 @@ def _named_columns(instruction: str) -> list[tuple[str, list[str]]] | None:
             return None
         columns.append((name[:1].upper() + name[1:], options[int(marker.group(1))] if marker else []))
     return columns or None
+
+
+def _table_listed_columns(instruction: str) -> list[str] | None:
+    match = TABLE_LIST.search(unicodedata.normalize("NFC", instruction))
+    if match is None:
+        return None
+    text = LIST_TAIL.sub("", match.group("list").strip(" .")).strip(" .")
+    names = [part.strip() for part in SPLIT.split(text) if part.strip()]
+    if len(names) < 2:
+        return None
+    return [name[:1].upper() + name[1:] for name in names]
 
 
 def _column_type(index: int, name: str, options: list[str]) -> str:
@@ -164,6 +180,20 @@ def complete_databases(draft: PageCompositionDraft, instruction: str) -> PageCom
                     for option, wanted in zip(drafted, options):
                         if option["name"] != wanted:
                             option["name"], changed = wanted, True
+    listed = None if columns else _table_listed_columns(instruction)
+    if listed and len(data["databases"]) == 1:
+        db = data["databases"][0]
+        if len(db["properties"]) == len(listed):
+            for prop, name in zip(db["properties"], listed):
+                if prop["name"] != name:
+                    prop["name"], changed = name, True
+            if db["name"].isascii() and db["name"] != "Bảng":
+                db["name"], changed = "Bảng", True
+
+    placeholders = [block for block in data["blocks"]
+                    if block["type"] == "TEXT" and PLACEHOLDER.match((block.get("content") or {}).get("text", ""))]
+    if placeholders:
+        data["blocks"], changed = [block for block in data["blocks"] if block not in placeholders], True
 
     # Lines that only name a column, an option or the table itself.
     names = {text_key(db["name"]) for db in data["databases"]}
