@@ -49,7 +49,11 @@ from app.modules.modification_planner.services.database_rows import (
 )
 from app.modules.modification_planner.services.edit_refusal import refused_edit
 from app.modules.modification_planner.services.explicit_content import mentions_position, parse_explicit_blocks
-from app.modules.modification_planner.services.explicit_plan import EXPLICIT_CONTENT_MODEL, plan_explicit_content
+from app.modules.modification_planner.services.explicit_plan import (
+    EXPLICIT_CONTENT_MODEL,
+    default_place,
+    plan_explicit_content,
+)
 from app.modules.modification_planner.services.missing_target import MISSING_TARGET_MODEL, plan_missing_target
 from app.modules.modification_planner.services.reference_checklist import (
     REFERENCE_CHECKLIST_MODEL,
@@ -661,9 +665,8 @@ class ModificationPlannerService:
         operations = data.get("operations") or []
         if len(operations) != 1 or operations[0].get("type") != "INSERT_BLOCKS":
             return plan
-        roots = [block for block in request.context.blocks if block.parentBlockId is None]
-        last = max(roots, key=lambda block: block.orderIndex).id if roots else None
         operation = operations[0]
+        _, last = default_place(request.context, [block.get("type") for block in operation.get("blocks") or []])
         if operation.get("parentBlockId") is None and operation.get("afterBlockId") in (None, last):
             return plan
         logger.info("modification_planner_default_position moved=1")

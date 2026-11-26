@@ -125,7 +125,7 @@ def plan_explicit_content(
     if blocks is None or _ends_with_a_place(blocks, context):
         return None
     text, _, _page_end = _command(instruction, context.page.title)
-    place = _named_place(text, context) if POSITION.search(text) else _end_of_page(context)
+    place = _named_place(text, context) if POSITION.search(text) else default_place(context, [kind for kind, _ in blocks])
     if place is None:
         return None
     # "thêm checklist ngày đầu tiên" on a Page with a heading "Ngày đầu tiên" may
@@ -177,9 +177,17 @@ def _section_items(section: Any, context: AiPageContext) -> list[Any]:
     return items
 
 
-def _end_of_page(context: AiPageContext) -> tuple[str | None, str | None]:
-    roots = [block for block in context.blocks if block.parentBlockId is None]
-    return None, (max(roots, key=lambda block: block.orderIndex).id if roots else None)
+def default_place(context: AiPageContext, kinds: list[str]) -> tuple[None, str | None]:
+    roots = sorted((block for block in context.blocks if block.parentBlockId is None),
+                   key=lambda block: block.orderIndex)
+    if not roots:
+        return None, None
+    if kinds and all(kind == "TODO" for kind in kinds):
+        headers = [index for index, block in enumerate(roots) if block.type == "HEADER"]
+        todos = [block for block in roots[headers[-1] if headers else 0:] if block.type == "TODO"]
+        if todos:
+            return None, todos[-1].id
+    return None, roots[-1].id
 
 
 def _text_of(block: Any) -> str | None:
