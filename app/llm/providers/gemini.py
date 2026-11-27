@@ -42,6 +42,8 @@ class GeminiProvider:
         thinking_tokens: int = 1024,
         max_retries: int = 2,
         retry_on_rate_limit: bool = True,
+        unavailable_retries: int = 0,
+        unavailable_retry_wait_seconds: float = 2.0,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         self.model_name = model_name
@@ -51,6 +53,8 @@ class GeminiProvider:
         self._thinking_tokens = thinking_tokens
         self._max_retries = max_retries
         self.retry_on_rate_limit = retry_on_rate_limit
+        self.unavailable_retries = unavailable_retries
+        self.unavailable_retry_wait_seconds = unavailable_retry_wait_seconds
         self._sleep = sleep
         self._owns_client = client is None
         self._client = client or httpx.AsyncClient(base_url=base_url.rstrip("/"), timeout=timeout_seconds)
@@ -82,7 +86,8 @@ class GeminiProvider:
                     raise _RateLimited(TRANSIENT_WAIT_SECONDS, "connection") from None
                 break
             except _RateLimited as limited:
-                if not self.retry_on_rate_limit or attempt >= self._max_retries:
+                wait_seconds = self._retry_wait(limited, attempt)
+                if wait_seconds is None:
                     self._log_failure(started_at, limited.reason)
                     if limited.reason == "connection":
                         raise LLMUnavailableError("Cannot connect to Gemini.") from None
@@ -91,8 +96,8 @@ class GeminiProvider:
                     raise LLMUnavailableError("Gemini rate limit reached.") from None
                 attempt += 1
                 logger.warning("llm_retry provider=%s model=%s reason=%s attempt=%d wait_s=%.1f",
-                               self.provider_name, self.model_name, limited.reason, attempt, limited.wait_seconds)
-                await self._sleep(limited.wait_seconds)
+                               self.provider_name, self.model_name, limited.reason, attempt, wait_seconds)
+                await self._sleep(wait_seconds)
             except (httpx.TimeoutException, asyncio.TimeoutError) as exc:
                 self._log_failure(started_at, "timeout")
                 raise LLMTimeoutError("Gemini request timed out.") from exc
@@ -127,6 +132,13 @@ class GeminiProvider:
             thoughts if thoughts is not None else "-", finish_reason, attempt,
         )
         return LLMGenerationResult(text=text, usage=usage)
+
+    def _retry_wait(self, limited: _RateLimited, attempt: int) -> float | None:
+        if self.retry_on_rate_limit:
+            return limited.wait_seconds if attempt < self._max_retries else None
+        if limited.reason == "http_503" and attempt < self.unavailable_retries:
+            return min(limited.wait_seconds, self.unavailable_retry_wait_seconds)
+        return None
 
     def _payload(self, system_prompt: str, user_prompt: str, max_new_tokens: int,
                  response_schema: dict[str, Any] | None) -> dict[str, Any]:

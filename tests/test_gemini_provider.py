@@ -278,3 +278,72 @@ def test_without_rate_limit_retries_a_lost_connection_is_unavailable_at_once() -
     with pytest.raises(LLMUnavailableError):
         run(handler, sleeps=sleeps, retry_on_rate_limit=False)
     assert (len(calls), sleeps) == (1, [])
+
+
+def replies(*responses):
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return responses[min(len(calls), len(responses)) - 1]
+
+    return handler, calls
+
+
+def test_with_the_fallback_one_503_is_retried_and_gemini_answers() -> None:
+    handler, calls = replies(httpx.Response(503), httpx.Response(200, json=OK_BODY))
+    sleeps = []
+    result = run(handler, sleeps=sleeps, retry_on_rate_limit=False, unavailable_retries=1,
+                 unavailable_retry_wait_seconds=2)
+    assert result.text.strip() == "xin chào"
+    assert (len(calls), sleeps) == (2, [2])
+
+
+def test_with_the_fallback_a_second_503_is_unavailable() -> None:
+    handler, calls = replies(httpx.Response(503))
+    sleeps = []
+    with pytest.raises(LLMUnavailableError):
+        run(handler, sleeps=sleeps, retry_on_rate_limit=False, unavailable_retries=1,
+            unavailable_retry_wait_seconds=2)
+    assert (len(calls), sleeps) == (2, [2])
+
+
+@pytest.mark.parametrize(("headers", "expected"), [
+    ({"Retry-After": "30"}, 2),
+    ({"Retry-After": "0.5"}, 0.5),
+    ({}, 2),
+])
+def test_with_the_fallback_the_503_wait_is_capped(headers, expected) -> None:
+    handler, _ = replies(httpx.Response(503, headers=headers), httpx.Response(200, json=OK_BODY))
+    sleeps = []
+    run(handler, sleeps=sleeps, retry_on_rate_limit=False, unavailable_retries=1,
+        unavailable_retry_wait_seconds=2)
+    assert sleeps == [expected]
+
+
+def test_with_the_fallback_a_429_is_not_retried() -> None:
+    handler, calls = replies(httpx.Response(429, headers={"Retry-After": "1"}))
+    sleeps = []
+    with pytest.raises(LLMUnavailableError):
+        run(handler, sleeps=sleeps, retry_on_rate_limit=False, unavailable_retries=1)
+    assert (len(calls), sleeps) == (1, [])
+
+
+def test_with_the_fallback_a_lost_connection_is_not_retried() -> None:
+    calls, sleeps = [], []
+
+    def handler(request):
+        calls.append(request)
+        raise httpx.ConnectError("down")
+
+    with pytest.raises(LLMUnavailableError):
+        run(handler, sleeps=sleeps, retry_on_rate_limit=False, unavailable_retries=1)
+    assert (len(calls), sleeps) == (1, [])
+
+
+def test_with_zero_fallback_retries_a_503_is_unavailable_at_once() -> None:
+    handler, calls = replies(httpx.Response(503), httpx.Response(200, json=OK_BODY))
+    sleeps = []
+    with pytest.raises(LLMUnavailableError):
+        run(handler, sleeps=sleeps, retry_on_rate_limit=False, unavailable_retries=0)
+    assert (len(calls), sleeps) == (1, [])

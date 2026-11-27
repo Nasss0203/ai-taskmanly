@@ -160,6 +160,7 @@ def test_a_gemini_task_falls_back_to_the_ollama_provider_it_would_use(monkeypatc
         assert isinstance(writing, FallbackLLMProvider) and isinstance(composition, FallbackLLMProvider)
         assert writing.primary is composition.primary
         assert writing.primary.retry_on_rate_limit is False
+        assert (writing.primary.unavailable_retries, writing.primary.unavailable_retry_wait_seconds) == (1, 2.0)
         assert (writing.fallback.provider_name, writing.fallback.model_name) == ("ollama", "qwen3:1.7b")
         assert (composition.fallback.provider_name, composition.fallback.model_name) == ("ollama", "qwen3:4b-instruct")
         assert chosen["question"] is writing

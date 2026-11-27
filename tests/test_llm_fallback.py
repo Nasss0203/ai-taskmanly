@@ -213,3 +213,37 @@ def test_writing_api_answers_from_the_backup_when_gemini_fails(monkeypatch) -> N
                                json={"action": "SUMMARIZE", "text": MEETING_TEXT})
     assert response.status_code == 200
     assert (response.json()["provider"], response.json()["model"]) == ("fake", "fake-model")
+
+
+def fallback_over(responses):
+    sleeps, calls = [], []
+
+    async def sleep(seconds):
+        sleeps.append(seconds)
+
+    def handler(request):
+        calls.append(request)
+        return responses[min(len(calls), len(responses)) - 1]
+
+    async def call():
+        transport = httpx.MockTransport(handler)
+        async with httpx.AsyncClient(transport=transport, base_url="https://gemini.test/v1beta") as client:
+            gemini = GeminiProvider(api_key="TEST_GEMINI_KEY_FIXTURE_80431", model_name="gemini-test",
+                                    timeout_seconds=5, client=client, sleep=sleep, retry_on_rate_limit=False,
+                                    unavailable_retries=1, unavailable_retry_wait_seconds=2)
+            return await FallbackLLMProvider(gemini, Backup(["từ máy"])).generate("system", PRIVATE)
+
+    return asyncio.run(call()), sleeps, calls
+
+
+def test_a_passing_503_is_answered_by_gemini_not_the_backup() -> None:
+    ok = {"candidates": [{"content": {"parts": [{"text": "từ gemini"}]}, "finishReason": "STOP"}]}
+    result, sleeps, calls = fallback_over([httpx.Response(503), httpx.Response(200, json=ok)])
+    assert (result.provider_name, result.text) == ("gemini", "từ gemini")
+    assert (len(calls), sleeps) == (2, [2])
+
+
+def test_a_lasting_503_is_answered_by_the_backup_after_one_retry() -> None:
+    result, sleeps, calls = fallback_over([httpx.Response(503)])
+    assert result.provider_name == "ollama"
+    assert (len(calls), sleeps) == (2, [2])

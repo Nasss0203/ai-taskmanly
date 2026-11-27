@@ -16,6 +16,8 @@ def create_gemini_provider(settings: Settings) -> GeminiProvider:
         thinking_tokens=settings.gemini_thinking_tokens,
         max_retries=settings.gemini_max_retries,
         retry_on_rate_limit=not settings.llm_fallback_to_ollama,
+        unavailable_retries=settings.gemini_fallback_retries,
+        unavailable_retry_wait_seconds=settings.gemini_fallback_retry_wait_seconds,
     )
 
 

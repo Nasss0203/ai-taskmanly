@@ -79,6 +79,8 @@ class Settings(BaseSettings):
     gemini_thinking_level: Literal["MINIMAL", "LOW", "MEDIUM", "HIGH"] | None = "MINIMAL"
     gemini_thinking_tokens: int = Field(default=1024, ge=0)
     gemini_max_retries: int = Field(default=2, ge=0)
+    gemini_fallback_retries: int = Field(default=1, ge=0)
+    gemini_fallback_retry_wait_seconds: float = Field(default=2.0, ge=0)
 
     @model_validator(mode="before")
     @classmethod
