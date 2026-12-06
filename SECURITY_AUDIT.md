@@ -29,6 +29,9 @@ tests before its fix; targeted checks followed each change.
    No external consumer was inferred. Keeping the route behind the existing
    internal-token dependency preserves compatibility while closing anonymous
    access; no assistant source files were removed.
+   Update 2026-12-05: NestJS calls only `/internal/v1/*`, so the legacy
+   `POST /api/v1/assistant` route, its Transformers provider and
+   `requirements-qwen.txt` were removed; the route now returns 404.
 
 3. **Input budgets.** Shared Pydantic validators preserve field names,
    optionality and values, returning 422 without truncation. Limits are

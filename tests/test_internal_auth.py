@@ -1,4 +1,3 @@
-import sys
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -125,14 +124,12 @@ def test_internal_health_accepts_valid_token(client: TestClient) -> None:
         "status": "ok",
         "service": "Taskmanly AI",
     }
-    assert "app.infrastructure.llm.qwen" not in sys.modules
 
 
 def test_required_application_routes_are_registered() -> None:
     paths = set(app.openapi()["paths"])
     assert {
         "/api/v1/health",
-        "/api/v1/assistant",
         "/internal/v1/health",
         "/internal/v1/writing",
     } <= paths
@@ -218,32 +215,11 @@ def test_internal_writing_rejects_empty_text(client: TestClient) -> None:
     assert response.status_code == 422
 
 
-@pytest.mark.parametrize("token", [None, "wrong-token"])
-def test_legacy_assistant_requires_internal_token(client, monkeypatch, token):
-    process = Mock(return_value={"intent": "GENERAL_CHAT", "data": {}})
-    monkeypatch.setattr(
-        "app.modules.assistant.router.assistant_service.process", process,
-    )
+@pytest.mark.parametrize("token", [None, TEST_TOKEN])
+def test_removed_legacy_assistant_route_is_not_found(client, token):
     response = client.post(
         "/api/v1/assistant",
         headers={} if token is None else {"X-Internal-Service-Token": token},
         json={"message": "Hello"},
     )
-    assert response.status_code == 401
-    process.assert_not_called()
-
-
-def test_legacy_assistant_retains_authenticated_contract(client, monkeypatch):
-    from app.modules.assistant.intent import AssistantIntent
-
-    payload = {"intent": AssistantIntent.GENERAL_CHAT.value, "data": {"message": "Hello"}}
-    process = Mock(return_value=payload)
-    monkeypatch.setattr("app.modules.assistant.router.assistant_service.process", process)
-    response = client.post(
-        "/api/v1/assistant",
-        headers={"X-Internal-Service-Token": TEST_TOKEN},
-        json={"message": "Hello"},
-    )
-    assert response.status_code == 200
-    assert response.json() == payload
-    process.assert_called_once_with(message="Hello", current_context=None)
+    assert response.status_code == 404
