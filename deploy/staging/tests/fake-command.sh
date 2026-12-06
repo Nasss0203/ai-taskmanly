@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+name="$(basename "$0")"
+args="$*"
+
+fails() {
+  [[ -e "$FAKE/fail-$1" ]]
+}
+
+record() {
+  printf '%s\n' "$*" >> "$FAKE/calls"
+}
+
+run_compose() {
+  local release
+  release="$(sed -n 's/.*--project-directory \([^ ]*\) .*/\1/p' <<< "$args")"
+  [[ -f "$release/compose.yml" ]] || exit 98
+  case "$args" in
+    *" config --quiet")
+      printf '%s' "$AI_IMAGE_URI" > "$FAKE/seen-image"
+      ! fails config
+      ;;
+    *" up --detach"*)
+      record "start"
+      ! fails start
+      ;;
+    *" logs "*)
+      record "logs"
+      echo "ai log line"
+      ;;
+    *" exec -T ollama ollama pull "*)
+      record "pull-model ${args##* }"
+      ! fails pull-model
+      ;;
+    *" exec -T ollama ollama ps")
+      record "ollama-ps"
+      ;;
+    *" ps")
+      record "ps"
+      ;;
+    *)
+      echo "Unexpected compose call: $args" >&2
+      exit 99
+      ;;
+  esac
+}
+
+run_docker() {
+  case "$args" in
+    "compose "*) run_compose ;;
+    *" login "*) cat > /dev/null ;;
+    *" pull "*)
+      record "pull ${args##* }"
+      ! fails pull
+      ;;
+    "create "*) echo "container" ;;
+    "cp container:/app/deploy/staging/. "*)
+      cp "$FAKE_REPO/deploy/staging/compose.yml" "$FAKE_REPO/deploy/staging/required-env.txt" \
+        "$FAKE_REPO/deploy/staging/ai-staging.sh" "$3"
+      ;;
+    "rm "*) ;;
+    *)
+      echo "Unexpected docker call: $args" >&2
+      exit 99
+      ;;
+  esac
+}
+
+run_aws() {
+  case "$args" in
+    "ecr get-login-password "*) echo "token" ;;
+    "ssm get-parameters-by-path "*"--path /taskmanly-ai/staging "*)
+      ! fails parameters || exit 254
+      cat "$FAKE/parameters.json"
+      ;;
+    *)
+      echo "Unexpected aws call: $args" >&2
+      exit 99
+      ;;
+  esac
+}
+
+run_curl() {
+  local header=""
+  if [[ "$args" == *" -H @"* ]]; then
+    header="$(sed -n 's/.* -H @\([^ ]*\) .*/\1/p' <<< "$args")"
+    cp "$header" "$FAKE/seen-header"
+  fi
+  record "curl ${args##* }"
+  ! fails curl
+}
+
+case "$name" in
+  docker) run_docker "$@" ;;
+  aws) run_aws "$@" ;;
+  curl) run_curl ;;
+  *) exit 99 ;;
+esac

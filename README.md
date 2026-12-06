@@ -126,6 +126,26 @@ same value as NestJS) and `OLLAMA_BASE_URL`; set `GEMINI_API_KEY` when a task
 uses the `gemini` provider. Without a valid token the container stops at
 startup.
 
+## Deploy to staging
+
+`deploy/staging/` runs this image next to Ollama on one GPU EC2 instance in
+the AI AWS account. NestJS calls it over HTTP on port 8000, allowed only from
+the backend's Elastic IP (`deploy/staging/aws/security-group.md`).
+
+On the instance, `/opt/taskmanly-ai-staging/ai-staging.sh`:
+
+- `deploy <commit-sha>` pulls `ai-taskmanly:<commit-sha>` from ECR, takes
+  `compose.yml` and `required-env.txt` from that image, writes every
+  parameter under `/taskmanly-ai/staging` to `ai.env` (mode 600), starts both
+  containers and checks both health endpoints.
+- `pull-models` pulls every `OLLAMA_*MODEL` named in `ai.env`.
+- `status` shows the containers, the loaded models and the health result.
+
+`deploy/staging/compose.local.yml` drops the GPU and CloudWatch settings to
+try the same stack on a machine without them. Test the script with
+`bash deploy/staging/tests/run.sh` (Linux; it uses fake `docker`, `aws` and
+`curl`).
+
 ## Internal API
 
 NestJS calls internal routes with:

@@ -1,0 +1,58 @@
+name: taskmanly-ai-staging
+
+services:
+  ollama:
+    image: ollama/ollama:0.40.21
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: 24h
+      OLLAMA_FLASH_ATTENTION: "1"
+      OLLAMA_KV_CACHE_TYPE: q8_0
+    volumes:
+      - ollama_models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION:?Set AWS_REGION}
+        awslogs-group: ${LOG_GROUP:?Set LOG_GROUP}
+        awslogs-stream: ollama
+        mode: non-blocking
+        max-buffer-size: 4m
+
+  ai:
+    image: ${AI_IMAGE_URI:?Set AI_IMAGE_URI}
+    restart: unless-stopped
+    env_file:
+      - path: ai.env
+        format: raw
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+    ports:
+      - "8000:8000"
+    depends_on:
+      ollama:
+        condition: service_healthy
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION:?Set AWS_REGION}
+        awslogs-group: ${LOG_GROUP:?Set LOG_GROUP}
+        awslogs-stream: ai
+        mode: non-blocking
+        max-buffer-size: 4m
+
+volumes:
+  ollama_models:
