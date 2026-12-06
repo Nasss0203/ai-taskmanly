@@ -41,13 +41,7 @@ python -m pip install -r requirements-dev.txt
 
 `requirements.txt` contains direct production dependencies for every
 `/internal/v1/*` endpoint. `requirements-dev.txt` adds the test runner and
-linter. `requirements-qwen.txt` adds PyTorch, Transformers and Accelerate; install
-it only for the legacy in-process Qwen endpoint `POST /api/v1/assistant` and for
-`scripts/test_gpu.py` and `scripts/test_model.py`:
-
-```bash
-python -m pip install -r requirements-qwen.txt
-```
+linter.
 
 ## Configuration
 
@@ -116,6 +110,21 @@ GET http://127.0.0.1:8000/api/v1/health
 ```
 
 It does not initialize or check the legacy Qwen model.
+
+## Run with Docker
+
+The image holds only `app/` and the packages in `requirements.txt`, runs as a
+non-root user on port 8000 and checks `GET /api/v1/health`.
+
+```bash
+docker build -t ai-taskmanly:local .
+docker run --rm -p 8000:8000 --env-file .env ai-taskmanly:local
+```
+
+`APP_ENV` defaults to `production` in the image. Set `AI_INTERNAL_TOKEN` (the
+same value as NestJS) and `OLLAMA_BASE_URL`; set `GEMINI_API_KEY` when a task
+uses the `gemini` provider. Without a valid token the container stops at
+startup.
 
 ## Internal API
 
@@ -187,14 +196,3 @@ python -m pytest
 
 The tests inject fake providers or use mocked HTTP. They do not call Ollama,
 load model weights, download a model, or require a GPU.
-
-## Legacy compatibility
-
-`POST /api/v1/assistant` is retained for the documented compatibility contract
-and now requires the same `X-Internal-Service-Token` header as internal routes.
-Requests without a valid token return 401 before invoking the legacy service.
-It still resolves
-`Qwen/Qwen3-1.7B` through the legacy in-process Transformers provider with
-`local_files_only=True`, so calling it requires the model in the local Hugging
-Face cache. New features belong under `/internal/v1` and do not use this legacy
-provider.
