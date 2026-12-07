@@ -10,7 +10,7 @@
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:Nasss0203/ai-taskmanly:environment:staging"
+          "token.actions.githubusercontent.com:sub": "repo:Nasss0203@116143455/ai-taskmanly@1385929598:environment:staging"
         }
       }
     }

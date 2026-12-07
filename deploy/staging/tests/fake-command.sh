@@ -31,7 +31,11 @@ run_compose() {
       ;;
     *" exec -T ollama ollama pull "*)
       record "pull-model ${args##* }"
-      ! fails pull-model
+      echo "pulling progress bar"
+      if fails pull-model; then
+        echo "pull error detail" >&2
+        exit 1
+      fi
       ;;
     *" exec -T ai python -c "*)
       record "load-model ${args##* }"

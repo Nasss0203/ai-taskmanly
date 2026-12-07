@@ -101,6 +101,7 @@ run deploy "$SHA"
 check "succeeds" succeeded
 check "pulls, starts, checks health, then readies the models" calls_are   "pull $IMAGE,start,$health_calls,$pull_calls,$load_calls"
 check "says it is done" says "Deployed $SHA"
+check "keeps the model download progress out of the output" bash -c '! grep -q "pulling progress" "$FAKE/output"'
 check "runs the image of the commit" test "$(cat "$FAKE/seen-image")" = "$IMAGE"
 check "keeps the token unchanged in the settings" grep -qxF "AI_INTERNAL_TOKEN=$SECRET" "$STAGING_HOME/current/ai.env"
 check "sends the token to the internal health check" grep -qxF "X-Internal-Service-Token: $SECRET" "$FAKE/seen-header"
@@ -210,6 +211,7 @@ run deploy "$SHA"
 touch "$FAKE/fail-pull-model"
 run pull-models
 check "fails" failed
+check "prints why the pull failed" says "pull error detail"
 
 new_case "before the first deploy"
 run pull-models

@@ -162,7 +162,10 @@ pull_models() {
   list_models "$1" 's/^OLLAMA_[A-Z_]*MODEL=//p'
   while IFS= read -r model; do
     log "Pulling model $model"
-    compose "$1" exec -T ollama ollama pull "$model" < /dev/null || return 1
+    if ! compose "$1" exec -T ollama ollama pull "$model" < /dev/null > "$work/pull.log" 2>&1; then
+      tail -n 20 "$work/pull.log" >&2
+      return 1
+    fi
   done < "$work/models"
   log "Models are ready"
 }
