@@ -65,6 +65,11 @@ def test_a_recently_created_page_is_not_a_new_page(instruction) -> None:
     "tạo một trang tên Sổ thu chi gia đình rồi ghi các việc trả hai cuốn sách thư viện, thay vòi sen nhà tắm",
     "cho mình tạo một trang tên Nuôi mèo con lần đầu rồi ghi các việc học thuộc mười từ tiếng Đức, nộp hồ sơ học bổng",
     "tạo trang Đi chợ cuối tuần rồi thêm các việc mua thịt, mua rau, mua trái cây",
+    ("Tạo trang Quản lý công việc tuần có một database tên Công việc gồm các cột: Tên công việc, "
+     "Trạng thái (Todo, Doing, Done), Hạn chót. Thêm 3 dòng: Viết báo cáo - Doing, Họp nhóm - Todo, Nộp bài tập - Done"),
+    "Tạo trang Họp tuần. Thêm 2 hàng: Chuẩn bị slide, Gửi lịch",
+    "Tạo trang Chi tiêu có bảng Khoản chi gồm cột Tên, Số tiền. Ghi thêm 2 dòng: Ăn trưa, Xăng xe",
+    "Tạo trang Đọc sách. Thêm dòng: Nhà giả kim",
 ])
 def test_creating_a_page_then_writing_its_tasks_is_one_command(instruction) -> None:
     assert rules(instruction) == "CREATE_PAGE"
@@ -75,6 +80,9 @@ def test_creating_a_page_then_writing_its_tasks_is_one_command(instruction) -> N
     "tạo trang Kho mới rồi chia sẻ trang Kho cũ cho nhóm",
     "tạo trang Kho mới rồi thêm việc gọi thợ vào trang Kho cũ",
     "tạo trang Test rồi dịch đoạn này sang tiếng Anh",
+    "Tạo trang Họp tuần. Thêm to-do Gọi khách vào trang Kế hoạch",
+    "Tạo trang Kho mới. Thêm 2 dòng vào trang Kho cũ",
+    "Tạo trang Kho mới rồi thêm dòng Gọi thợ vào trang Kho cũ",
 ])
 def test_a_second_command_on_another_target_still_asks(instruction) -> None:
     assert read(instruction, model("CREATE_PAGE")) == "UNCLEAR"

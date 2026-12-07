@@ -96,8 +96,8 @@ OTHER_ACTION = re.compile(
 )
 CREATE_COMMAND = re.compile(r'^(?:tao|create|make|new page|lap ke hoach|soan ke hoach|soan tai lieu)\b')
 FILL_NEW_PAGE = re.compile(
-    r'^(?:ghi|them|chen|bo sung)(?:\s+(?:vao|lai))?\s+(?:(?:cac|nhung|may|mot so|vai|\d+|hai|ba|bon|nam)\s+)?'
-    r'(?:viec|cong viec|nhiem vu|muc|phan|y|ghi chu)\b'
+    r'^(?:ghi|them|chen|bo sung)(?:\s+(?:vao|lai|them))?\s+(?:(?:cac|nhung|may|mot so|vai|\d+|hai|ba|bon|nam)\s+)?'
+    r'(?:viec|cong viec|nhiem vu|muc|phan|y|ghi chu|dong|hang)\b'
 )
 DRAFT_REQUEST = re.compile(
     rf'^{pattern("write_draft_verb")}\s+(?:{pattern("help_after_verb", "write_help_after_verb")}\s+)?'
