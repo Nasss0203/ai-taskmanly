@@ -3,7 +3,7 @@ from scripts.evaluate_generation import CONTEXTS, DEFAULT_CASES, check_compositi
 
 KNOWN_EXPECTATIONS = {
     "title", "todo_texts", "min_todos", "no_todos", "no_childless_toggles", "min_toggles", "databases",
-    "property_types", "select_options", "max_headers", "rows", "no_table_lines", "only_title_and_table", "columns", "status", "max_operations", "operation_types", "block_types",
+    "property_types", "select_options", "max_headers", "rows", "rows_between", "no_table_lines", "only_title_and_table", "columns", "status", "max_operations", "operation_types", "block_types",
     "texts_contain", "max_new_blocks", "after_block", "parent_block", "row_titles", "row_option", "todo_updates", "text_edits", "deletes", "refuse",
 }
 
@@ -68,6 +68,12 @@ def test_plan_row_checks_use_title_and_select_properties() -> None:
     expect = {"operation_types": ["CREATE_DATABASE_ROWS"], "row_titles": ["Sửa lỗi đăng nhập"], "row_option": "o-todo"}
     assert check_plan(plan, expect, context) == []
     assert check_plan(plan, {**expect, "row_option": "o-done"}, context) == ["row_option"]
+
+
+def test_composition_rows_between_bounds_the_row_count() -> None:
+    draft = {"databases": [{"rows": [{"values": {}}, {"values": {}}]}]}
+    assert check_composition(draft, {"rows_between": [1, 5]}) == []
+    assert check_composition({"databases": [{"rows": []}]}, {"rows_between": [1, 5]}) == ["rows_between"]
 
 
 def test_summary_rates() -> None:

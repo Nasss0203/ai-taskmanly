@@ -211,7 +211,9 @@ TABLE view:
 }
 
 Rows: mặc định "rows": []. Chỉ tạo row khi người dùng đưa dữ liệu cho từng
-dòng hoặc xin dòng mẫu; khi đó mỗi row có dạng:
+dòng, xin dòng mẫu, hoặc hỏi thông tin về một chủ đề chung (ngành, lĩnh vực,
+chủ đề cần tìm hiểu). Với chủ đề chung: tối đa 5 row, chỉ điền kiến thức chung
+(tên, mô tả); cột ngày, số, trạng thái, người để null. Khi tạo row, mỗi row có dạng:
 
 {
   "ref": "row_1",

@@ -42,6 +42,15 @@ ROW_REQUEST = re.compile(
     r"\b(?:dòng|bản ghi|dữ liệu mẫu|rows?|records?|sample)\b|\b(?:các|những|\d+)\s+(?:dong|ban ghi)\b",
     re.IGNORECASE,
 )
+TOPIC_REQUEST = re.compile(
+    r"\b(?:thông tin|liên quan (?:tới|đến)|tìm hiểu|phổ biến|ngành|lĩnh vực|chủ đề)\b", re.IGNORECASE,
+)
+OWN_DATA = re.compile(
+    r"\b(?:của (?:tôi|mình|em|chúng tôi)|(?:ngành|công ty|nhóm|lớp) (?:tôi|mình|em)|my|our)\b", re.IGNORECASE,
+)
+MAX_TOPIC_ROWS = 5
+STATUS_COLUMN = re.compile(r"\b(?:trang thai|status|tien do)\b")
+PERSON_COLUMN = re.compile(r"\b(?:nguoi|phu trach|assignee|owner)\b")
 TABLE_WORD = re.compile(r"\b(?:bảng|bang|database|cơ sở dữ liệu|table)\b", re.IGNORECASE)
 TASK_REQUEST = re.compile(
     r"\b(?:gồm|gom|bao gồm|checklist|to-?do|việc|viec|nhiệm vụ|nhiem vu|tasks?|kế hoạch|ke hoach|plan)\b|:",
@@ -121,6 +130,16 @@ def _column_type(index: int, name: str, options: list[str]) -> str:
     if NUMBER_COLUMN.search(key):
         return "NUMBER"
     return "TEXT"
+
+
+def _general_row(row: dict, properties: list[dict]) -> dict:
+    private = {
+        prop["ref"] for prop in properties
+        if prop["type"] in ("DATE", "NUMBER")
+        or (prop["type"] == "SELECT" and STATUS_COLUMN.search(text_key(prop["name"])))
+        or (prop["type"] != "TITLE" and PERSON_COLUMN.search(text_key(prop["name"])))
+    }
+    return {**row, "values": {ref: None if ref in private else value for ref, value in row["values"].items()}}
 
 
 def compose_table_page(instruction: str) -> PageCompositionDraft | None:
@@ -208,9 +227,14 @@ def complete_databases(draft: PageCompositionDraft, instruction: str) -> PageCom
         data["blocks"], changed = kept, True
 
     sentence = unicodedata.normalize("NFC", instruction)
+    topic = TOPIC_REQUEST.search(sentence) is not None and OWN_DATA.search(sentence) is None
     if not ROW_REQUEST.search(sentence):
         for db in data["databases"]:
-            if db.get("rows"):
+            if db.get("rows") and topic:
+                rows = [_general_row(row, db["properties"]) for row in db["rows"][:MAX_TOPIC_ROWS]]
+                if rows != db["rows"]:
+                    db["rows"], changed = rows, True
+            elif db.get("rows"):
                 db["rows"], changed = [], True
     table_at = TABLE_WORD.search(sentence)
     only_table = table_at is not None and not TASK_REQUEST.search(sentence[:table_at.start()])

@@ -175,6 +175,10 @@ def check_composition(draft: dict[str, Any], expect: dict[str, Any]) -> list[str
             failed.append("select_options")
     if "rows" in expect and sum(len(db.get("rows") or []) for db in draft.get("databases", [])) != expect["rows"]:
         failed.append("rows")
+    if "rows_between" in expect:
+        low, high = expect["rows_between"]
+        if not low <= sum(len(db.get("rows") or []) for db in draft.get("databases", [])) <= high:
+            failed.append("rows_between")
     if expect.get("no_table_lines"):
         columns = [_text(p["name"]) for db in draft.get("databases", []) for p in db.get("properties", [])]
         for block in blocks:

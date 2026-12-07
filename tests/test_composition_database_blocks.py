@@ -134,3 +134,55 @@ def test_a_page_without_a_table_is_untouched() -> None:
     page["databases"] = []
     draft_without = PageCompositionDraft.model_validate(page)
     assert complete_databases(draft_without, "Giúp mình lên kế hoạch cho thuê nhà") == draft_without
+
+
+def topic_table(count: int) -> PageCompositionDraft:
+    return PageCompositionDraft.model_validate({
+        "schemaVersion": 1, "type": "PAGE_COMPOSITION", "page": {"title": "Ngành Marketing"},
+        "blocks": [{"ref": "h", "type": "HEADER", "content": {"text": "Ngành Marketing"}, "styleConfig": {"level": 1}}],
+        "databases": [{"ref": "db", "name": "Hoạt động", "properties": [
+            {"ref": "p1", "name": "Tên", "type": "TITLE"},
+            {"ref": "p2", "name": "Mô tả", "type": "TEXT"},
+            {"ref": "p3", "name": "Hạn chót", "type": "DATE"},
+            {"ref": "p4", "name": "Trạng thái", "type": "SELECT", "options": [{"ref": "o1", "name": "Todo"}]},
+            {"ref": "p5", "name": "Người phụ trách", "type": "TEXT"},
+            {"ref": "p6", "name": "Mức lương", "type": "NUMBER"},
+            {"ref": "p7", "name": "Kênh", "type": "SELECT", "options": [{"ref": "o2", "name": "Online"}]},
+        ], "views": [{"ref": "v", "name": "Bảng", "type": "TABLE"}],
+            "rows": [{"ref": f"r{n}", "values": {
+                "p1": f"Hoạt động {n}", "p2": "Mô tả chung", "p3": {"start": "2026-10-05"},
+                "p4": {"optionRef": "o1"}, "p5": "Lan", "p6": 1000, "p7": {"optionRef": "o2"}}}
+                for n in range(count)]}],
+    })
+
+
+TOPIC = "giúp tôi tạo 1 page có các thông tin và bảng liên quan tới ngành marketing đi"
+
+
+@pytest.mark.parametrize("sentence", [
+    TOPIC,
+    "tạo trang tìm hiểu lĩnh vực logistics có bảng các vị trí công việc",
+    "Tạo trang các công cụ phổ biến cho lập trình viên kèm bảng",
+])
+def test_a_table_about_a_general_topic_keeps_its_rows(sentence) -> None:
+    assert [row.ref for row in complete_databases(topic_table(3), sentence).databases[0].rows] == ["r0", "r1", "r2"]
+
+
+def test_a_table_about_a_general_topic_keeps_at_most_five_rows() -> None:
+    assert len(complete_databases(topic_table(8), TOPIC).databases[0].rows) == 5
+
+
+def test_rows_about_a_general_topic_keep_only_general_knowledge() -> None:
+    values = complete_databases(topic_table(1), TOPIC).databases[0].rows[0].model_dump(mode="json")["values"]
+    assert values["p1"] == "Hoạt động 0" and values["p2"] == "Mô tả chung"
+    assert values["p7"] == {"optionRef": "o2"}
+    assert values["p3"] is None and values["p4"] is None and values["p5"] is None and values["p6"] is None
+
+
+@pytest.mark.parametrize("sentence", [
+    "Tạo trang Bảng lương ngành tôi tháng 10 có bảng",
+    "tạo trang thông tin công ty mình có bảng nhân viên",
+    "Tạo trang chi tiêu tháng 10 của tôi có bảng",
+])
+def test_a_table_of_the_users_own_data_stays_empty(sentence) -> None:
+    assert complete_databases(topic_table(3), sentence).databases[0].rows == []
