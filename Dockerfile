@@ -22,7 +22,7 @@ WORKDIR /app
 
 COPY --from=deps /opt/venv /opt/venv
 COPY app ./app
-COPY deploy/staging/compose.yml deploy/staging/required-env.txt deploy/staging/ai-staging.sh ./deploy/staging/
+COPY deploy/staging/compose.yml deploy/staging/required-env.txt deploy/staging/ai-staging.sh deploy/staging/taskmanly-ai-staging.sh ./deploy/staging/
 
 USER appuser
 

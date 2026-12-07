@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "2.2",
+  "description": "Deploy one ai-taskmanly commit to staging",
+  "parameters": {
+    "CommitSha": {
+      "type": "String",
+      "description": "Full commit SHA",
+      "allowedPattern": "^[0-9a-f]{40}$"
+    }
+  },
+  "mainSteps": [
+    {
+      "action": "aws:runShellScript",
+      "name": "deploy",
+      "precondition": {
+        "StringEquals": ["platformType", "Linux"]
+      },
+      "inputs": {
+        "timeoutSeconds": "2700",
+        "runCommand": [
+          "/usr/local/sbin/taskmanly-ai-staging deploy '{{ CommitSha }}'"
+        ]
+      }
+    }
+  ]
+}

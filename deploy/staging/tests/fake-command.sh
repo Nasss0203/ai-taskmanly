@@ -33,6 +33,10 @@ run_compose() {
       record "pull-model ${args##* }"
       ! fails pull-model
       ;;
+    *" exec -T ai python -c "*)
+      record "load-model ${args##* }"
+      ! fails load-model
+      ;;
     *" exec -T ollama ollama ps")
       record "ollama-ps"
       ;;
@@ -59,6 +63,10 @@ run_docker() {
       cp "$FAKE_REPO/deploy/staging/compose.yml" "$FAKE_REPO/deploy/staging/required-env.txt" \
         "$FAKE_REPO/deploy/staging/ai-staging.sh" "$3"
       ;;
+    "cp container:/app/deploy/staging/ai-staging.sh "*)
+      record "take-script"
+      cp "$FAKE_REPO/deploy/staging/ai-staging.sh" "$3"
+      ;;
     "rm "*) ;;
     *)
       echo "Unexpected docker call: $args" >&2
@@ -74,6 +82,30 @@ run_aws() {
       ! fails parameters || exit 254
       cat "$FAKE/parameters.json"
       ;;
+    "ecr describe-images "*)
+      case "$(cat "$FAKE/ecr-image")" in
+        found) echo "sha256:abc" ;;
+        missing)
+          echo "An error occurred (ImageNotFoundException) when calling DescribeImages" >&2
+          exit 254
+          ;;
+        *)
+          echo "An error occurred (AccessDeniedException) when calling DescribeImages" >&2
+          exit 254
+          ;;
+      esac
+      ;;
+    "ssm send-command "*)
+      record "send $args"
+      echo "command-id"
+      ;;
+    "ssm get-command-invocation "*"--query Status "*)
+      status="$(head -n 1 "$FAKE/statuses")"
+      sed -i '1d' "$FAKE/statuses"
+      if [[ "$status" == "error" ]]; then exit 254; fi
+      echo "$status"
+      ;;
+    "ssm get-command-invocation "*) echo "output" ;;
     *)
       echo "Unexpected aws call: $args" >&2
       exit 99
@@ -95,5 +127,6 @@ case "$name" in
   docker) run_docker "$@" ;;
   aws) run_aws "$@" ;;
   curl) run_curl ;;
+  git) if [[ -e "$FAKE/head" ]]; then cat "$FAKE/head"; fi ;;
   *) exit 99 ;;
 esac

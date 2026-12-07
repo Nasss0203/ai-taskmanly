@@ -137,14 +137,27 @@ On the instance, `/opt/taskmanly-ai-staging/ai-staging.sh`:
 - `deploy <commit-sha>` pulls `ai-taskmanly:<commit-sha>` from ECR, takes
   `compose.yml` and `required-env.txt` from that image, writes every
   parameter under `/taskmanly-ai/staging` to `ai.env` (mode 600), starts both
-  containers and checks both health endpoints.
+  containers, checks both health endpoints, pulls the models and loads every
+  chat model onto the GPU with the app's `OLLAMA_NUM_CTX`, so the first Ask
+  does not wait for a model to load.
 - `pull-models` pulls every `OLLAMA_*MODEL` named in `ai.env`.
+- `load-models` loads the chat models again, for example after the instance
+  was stopped and started.
 - `status` shows the containers, the loaded models and the health result.
 
+A push to `develop` deploys on its own once the repository variables
+`STAGING_PUSH_ENABLED` and `STAGING_DEPLOY_ENABLED` are `true`: after `test`
+and `docker` pass, `push-image` pushes `ai-taskmanly:<sha>` through GitHub
+OIDC, and `deploy-staging` sends the `TaskmanlyAiStagingDeploy` SSM document,
+which runs `/usr/local/sbin/taskmanly-ai-staging deploy <sha>` on the
+instance. Only the newest commit of `develop` is deployed. The IAM and SSM
+files are in `deploy/staging/aws/`. A stopped instance makes the deploy job
+fail; CI never starts it.
+
 `deploy/staging/compose.local.yml` drops the GPU and CloudWatch settings to
-try the same stack on a machine without them. Test the script with
-`bash deploy/staging/tests/run.sh` (Linux; it uses fake `docker`, `aws` and
-`curl`).
+try the same stack on a machine without them. Test the scripts with
+`bash deploy/staging/tests/run.sh` (Linux; it uses fake `docker`, `aws`,
+`curl` and `git`). CI runs it in the `test` job.
 
 ## Internal API
 

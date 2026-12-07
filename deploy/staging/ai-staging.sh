@@ -137,6 +137,10 @@ deploy() {
   cp -- "$current/ai-staging.sh" "$STAGING_HOME/ai-staging.sh.new"
   chmod 700 "$STAGING_HOME/ai-staging.sh.new"
   mv -f -- "$STAGING_HOME/ai-staging.sh.new" "$STAGING_HOME/ai-staging.sh"
+  if ! pull_models "$current" || ! load_chat_models "$current"; then
+    show_logs "$current"
+    die "The AI service is running, but its models are not ready"
+  fi
   log "Deployed $commit"
 }
 
@@ -144,17 +148,43 @@ require_current() {
   [[ -f "$STAGING_HOME/current/ai.env" ]] || die "Nothing is deployed yet. Run deploy first"
 }
 
-pull_models() {
-  local current="$STAGING_HOME/current" model
-  require_current
-  sed -n 's/^OLLAMA_[A-Z_]*MODEL=//p' "$current/ai.env" | sort -u > "$work/models"
+list_models() {
+  local model
+  sed -n "$2" "$1/ai.env" | sort -u > "$work/models"
   [[ -s "$work/models" ]] || die "No OLLAMA_*MODEL setting found"
   while IFS= read -r model; do
     [[ "$model" =~ ^[A-Za-z0-9][A-Za-z0-9._:/-]*$ ]] || die "Model name '$model' is not allowed"
+  done < "$work/models"
+}
+
+pull_models() {
+  local model
+  list_models "$1" 's/^OLLAMA_[A-Z_]*MODEL=//p'
+  while IFS= read -r model; do
     log "Pulling model $model"
-    compose "$current" exec -T ollama ollama pull "$model" < /dev/null
+    compose "$1" exec -T ollama ollama pull "$model" < /dev/null || return 1
   done < "$work/models"
   log "Models are ready"
+}
+
+load_chat_models() {
+  local model
+  list_models "$1" '/^OLLAMA_EMBEDDING_MODEL=/d; s/^OLLAMA_[A-Z_]*MODEL=//p'
+  while IFS= read -r model; do
+    log "Loading model $model onto the GPU"
+    compose "$1" exec -T ai python -c '
+import json, sys, urllib.request
+from app.core.config import get_settings
+body = {"model": sys.argv[1], "options": {"num_ctx": get_settings().ollama_num_ctx}}
+request = urllib.request.Request(
+    "http://ollama:11434/api/generate",
+    data=json.dumps(body).encode(),
+    headers={"Content-Type": "application/json"},
+)
+urllib.request.urlopen(request, timeout=600).read()
+' "$model" < /dev/null || return 1
+  done < "$work/models"
+  log "Chat models are loaded"
 }
 
 status() {
@@ -181,9 +211,16 @@ main() {
 
   case "$action" in
     deploy) deploy "${1:-}" ;;
-    pull-models) pull_models ;;
+    pull-models)
+      require_current
+      pull_models "$STAGING_HOME/current"
+      ;;
+    load-models)
+      require_current
+      load_chat_models "$STAGING_HOME/current"
+      ;;
     status) status ;;
-    *) die "Usage: ai-staging.sh deploy <commit-sha> | pull-models | status" ;;
+    *) die "Usage: ai-staging.sh deploy <commit-sha> | pull-models | load-models | status" ;;
   esac
 }
 
