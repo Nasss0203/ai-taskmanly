@@ -25,6 +25,7 @@ from app.modules.modification_planner.services.explicit_content import (
 from app.modules.modification_planner.services.explicit_plan import plan_explicit_content
 from app.modules.modification_planner.services.sentence_text import Folded, command_text, text_key
 from app.modules.modification_planner.services.todo_status import PLAN_ADAPTER
+from app.modules.modification_planner.services.unnamed_rows import is_row_word
 
 DATABASE_ROWS_MODEL = "database-rows-v1"
 ROWS_AND_BLOCKS_MODEL = "rows-and-blocks-v1"
@@ -113,6 +114,8 @@ def plan_database_rows(instruction: str, context: AiPageContext) -> AiModificati
     if read is None:
         return None
     names, exact = read
+    if all(index not in exact and is_row_word(name) for index, name in enumerate(names)):
+        return None
     if any(re.search(rf"\b{STATUS_WORD}\b", text_key(name)) for index, name in enumerate(names) if index not in exact):
         return None
     count = match.group("count")

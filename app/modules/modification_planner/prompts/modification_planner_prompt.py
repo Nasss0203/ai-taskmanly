@@ -363,6 +363,14 @@ OPTION:
 
 
 
+DÒNG KHÔNG NÊU TÊN:
+
+- Khi yêu cầu chỉ nói thêm N dòng mà không nêu tên dòng, tạo dòng mới cùng chủ đề
+
+  với trang và các dòng đang có; không dùng chữ "Dòng", "Hàng" làm tên.
+
+
+
 GIÁ TRỊ:
 
 
@@ -788,6 +796,32 @@ def build_insert_blocks_generation_prompt(
 
 
 
+def _unnamed_rows_parts(unnamed_rows: tuple[str, int] | None) -> list[str]:
+
+    if unnamed_rows is None:
+
+        return []
+
+    name, count = unnamed_rows
+
+    return [
+
+        f'Người dùng không nêu tên dòng. Tạo đúng {count} dòng mới cho bảng "{name}",',
+
+        "cùng chủ đề với trang và các dòng đang có; tên không trùng dòng đang có.",
+
+        "Chỉ điền cột TITLE và TEXT bằng kiến thức chung; không điền ngày, số, trạng thái, người.",
+
+        "",
+
+    ]
+
+
+
+
+
+
+
 def build_create_database_rows_generation_prompt(
 
     instruction: str,
@@ -795,6 +829,8 @@ def build_create_database_rows_generation_prompt(
     context: dict[str, Any],
 
     references: list[dict[str, Any]] | None = None,
+
+    unnamed_rows: tuple[str, int] | None = None,
 
 ) -> tuple[str, str]:
 
@@ -821,6 +857,8 @@ def build_create_database_rows_generation_prompt(
         "",
 
         *_reference_parts(references),
+
+        *_unnamed_rows_parts(unnamed_rows),
 
         "Chỉ tạo batch CREATE_DATABASE_ROWS phù hợp với yêu cầu.",
 

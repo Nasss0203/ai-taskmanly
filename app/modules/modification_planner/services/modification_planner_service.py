@@ -25,6 +25,7 @@ from app.modules.modification_planner.prompts.modification_planner_prompt import
 from app.modules.modification_planner.schemas.modification_planner_schema import (
     AiModificationPlan,
     AiPageContext,
+    AiPageContextDatabase,
     ChecklistInsertBlocksOperationBatch,
     ChecklistMixedModificationOperationBatch,
     ChecklistWithHeadingInsertBlocksOperationBatch,
@@ -67,6 +68,13 @@ from app.modules.modification_planner.services.todo_status import (
     TODO_STATUS_MODEL,
     TODO_STATUS_PROVIDER,
     plan_todo_status,
+)
+from app.modules.modification_planner.services.unnamed_rows import (
+    UNNAMED_ROWS_MODEL,
+    ask_for_rows,
+    has_rows,
+    keep_general_rows,
+    unnamed_rows,
 )
 from app.modules.modification_planner.validators.modification_planner_semantic_validator import (
     ModificationPlannerSemanticValidationError,
@@ -184,6 +192,9 @@ class ModificationPlannerService:
                     provider=TODO_STATUS_PROVIDER,
                     model=model,
                 )
+        unnamed = unnamed_rows(request.instruction, request.context)
+        if unnamed is not None:
+            return await self._plan_unnamed_rows(request, *unnamed)
         # M8: a checklist of a named source Page's items under the heading the
         # user named, or of all its items, is picked by rule.
         checklist = plan_reference_checklist(
@@ -298,6 +309,40 @@ class ModificationPlannerService:
                 total_tokens=total_usage.total_tokens,
             ),
         )
+    async def _plan_unnamed_rows(
+        self, request: ModificationPlannerRequest, database: AiPageContextDatabase, count: int,
+    ) -> ModificationPlannerResponse:
+        if not has_rows(database, request.context):
+            plan = ask_for_rows(request.context, database, f'Bảng "{database.name}" chưa có dòng nào để làm mẫu.')
+            logger.info("modification_planner_rules model=%s status=%s", UNNAMED_ROWS_MODEL, plan.status)
+            return ModificationPlannerResponse(result=plan, provider=TODO_STATUS_PROVIDER, model=UNNAMED_ROWS_MODEL)
+        system_prompt, user_prompt = build_create_database_rows_generation_prompt(
+            instruction=request.instruction,
+            context=self._serialize_context(request.context, request.instruction),
+            references=self._references(request),
+            unnamed_rows=(database.name, count),
+        )
+        generation = await self._generate(
+            stage="create_database_rows",
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            max_new_tokens=GENERATION_MAX_NEW_TOKENS,
+            response_schema=CREATE_DATABASE_ROWS_BATCH_ADAPTER.json_schema(),
+        )
+        try:
+            batch = CREATE_DATABASE_ROWS_BATCH_ADAPTER.validate_python(parse_json_object(generation.text))
+            drafted = PLAN_ADAPTER.validate_python({
+                "schemaVersion": 1, "type": "AI_MODIFICATION_PLAN", "pageId": request.context.page.id,
+                "status": "PLAN_READY", "summary": request.instruction.strip(),
+                "operations": [operation.model_dump(mode="json", exclude_unset=True) for operation in batch.operations],
+            })
+            plan = keep_general_rows(drafted, request.context, database, count)
+            validate_modification_plan_semantics(plan, request.context)
+        except (ModificationPlannerSemanticValidationError, ValueError, ValidationError, TypeError) as exc:
+            self._raise_invalid_response(exc=exc)
+        provider_name, model_name = answered_by(generation, self.llm_provider)
+        return ModificationPlannerResponse(result=plan, provider=provider_name, model=model_name)
+
     @staticmethod
     def _references(request: ModificationPlannerRequest) -> list[dict[str, Any]] | None:
         """M8: the read-only passages NestJS found in the source the user named."""
