@@ -73,6 +73,7 @@ from app.modules.modification_planner.services.unnamed_rows import (
     UNNAMED_ROWS_MODEL,
     ask_for_rows,
     has_rows,
+    has_topic,
     keep_general_rows,
     unnamed_rows,
 )
@@ -312,8 +313,8 @@ class ModificationPlannerService:
     async def _plan_unnamed_rows(
         self, request: ModificationPlannerRequest, database: AiPageContextDatabase, count: int,
     ) -> ModificationPlannerResponse:
-        if not has_rows(database, request.context):
-            plan = ask_for_rows(request.context, database, f'Bảng "{database.name}" chưa có dòng nào để làm mẫu.')
+        if not has_rows(database, request.context) and not has_topic(database, request.context):
+            plan = ask_for_rows(request.context, database, f'Bảng "{database.name}" chưa có dòng nào và trang chưa có chủ đề rõ.')
             logger.info("modification_planner_rules model=%s status=%s", UNNAMED_ROWS_MODEL, plan.status)
             return ModificationPlannerResponse(result=plan, provider=TODO_STATUS_PROVIDER, model=UNNAMED_ROWS_MODEL)
         system_prompt, user_prompt = build_create_database_rows_generation_prompt(

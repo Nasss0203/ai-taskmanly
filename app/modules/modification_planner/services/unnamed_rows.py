@@ -14,6 +14,8 @@ MAX_ROWS = 5
 GENERAL_TYPES = ("TITLE", "TEXT")
 COUNT_WORDS = {"mot": 1, "hai": 2, "ba": 3, "bon": 4, "nam": 5}
 
+DEFAULT_PAGE = re.compile(r"^(?:|untitled|new page|khong co tieu de|chua dat ten|trang moi|trang chua co ten)$")
+GENERIC_TABLE = re.compile(r"^(?:bang|table|database|co so du lieu|du lieu|data)(?:\s+\d+)?$")
 ROW_WORD = r"(?:dong|hang|rows?|du lieu|data|muc|items?|ban ghi|tasks?)"
 ROW_ONLY = re.compile(rf"^{ROW_WORD}(?:\s+{ROW_WORD})*(?:\s+(?:mau|moi|nua|new|more))?$")
 UNNAMED = re.compile(
@@ -46,6 +48,10 @@ def unnamed_rows(instruction: str, context: AiPageContext) -> tuple[AiPageContex
 def has_rows(database: AiPageContextDatabase, context: AiPageContext) -> bool:
     total = next((row.total for row in context.completeness.rows if row.databaseId == database.id), 0)
     return bool(database.rows) or total > 0
+
+
+def has_topic(database: AiPageContextDatabase, context: AiPageContext) -> bool:
+    return not (DEFAULT_PAGE.fullmatch(text_key(context.page.title)) and GENERIC_TABLE.fullmatch(text_key(database.name)))
 
 
 def ask_for_rows(context: AiPageContext, database: AiPageContextDatabase, reason: str) -> AiModificationPlan:

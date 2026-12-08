@@ -369,6 +369,8 @@ DÒNG KHÔNG NÊU TÊN:
 
   với trang và các dòng đang có; không dùng chữ "Dòng", "Hàng" làm tên.
 
+- Bảng chưa có dòng nào: dựa vào tên trang, tên bảng, tên cột và nội dung trang để đặt dòng.
+
 
 
 GIÁ TRỊ:
@@ -809,6 +811,8 @@ def _unnamed_rows_parts(unnamed_rows: tuple[str, int] | None) -> list[str]:
         f'Người dùng không nêu tên dòng. Tạo đúng {count} dòng mới cho bảng "{name}",',
 
         "cùng chủ đề với trang và các dòng đang có; tên không trùng dòng đang có.",
+
+        "Bảng chưa có dòng thì dựa vào tên trang, tên bảng, tên cột và nội dung trang.",
 
         "Chỉ điền cột TITLE và TEXT bằng kiến thức chung; không điền ngày, số, trạng thái, người.",
 

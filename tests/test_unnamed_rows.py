@@ -20,9 +20,10 @@ def release() -> AiPageContext:
     return AiPageContext.model_validate(CONTEXTS["release"])
 
 
-def empty_release() -> AiPageContext:
+def empty_release(title: str = "Release 2.0", table: str = "Tasks") -> AiPageContext:
     data = copy.deepcopy(CONTEXTS["release"])
-    data["databases"][0]["rows"] = []
+    data["page"]["title"] = title
+    data["databases"][0].update(name=table, rows=[])
     data["completeness"]["rows"][0].update(total=0, included=0)
     return AiPageContext.model_validate(data)
 
@@ -110,14 +111,53 @@ def test_the_model_writes_the_rows_and_code_keeps_general_ones() -> None:
     ]
 
 
-def test_an_empty_table_is_asked_back_without_the_model() -> None:
-    provider = FakeLLMProvider([])
+def rows_answer(*rows: dict) -> str:
+    return json.dumps({"operations": [{"type": "CREATE_DATABASE_ROWS", "databaseId": "db-tasks",
+                                       "rows": [{"values": row} for row in rows]}]})
+
+
+def test_an_empty_table_on_a_named_page_is_written_by_the_model() -> None:
+    provider = FakeLLMProvider([rows_answer(
+        {"p-name": "Chuẩn bị changelog", "p-status": "o-todo"}, {"p-name": "Kiểm thử hồi quy"}, {"p-name": "Dòng"},
+    )])
     response = asyncio.run(ModificationPlannerService(provider).process(
-        ModificationPlannerRequest(instruction="thêm dòng vào bảng Tasks", context=empty_release())))
+        ModificationPlannerRequest(instruction="thêm 2 dòng vào bảng Tasks", context=empty_release())))
+    assert len(provider.calls) == 1
+    prompt = provider.calls[0]["user_prompt"]
+    assert "Tạo đúng 2 dòng mới" in prompt and "Bảng chưa có dòng" in prompt
+    assert all(name in prompt for name in ("Release 2.0", "Tasks", "Trạng thái"))
+    assert response.result.status == "PLAN_READY"
+    assert [row.values for row in response.result.operations[0].rows] == [
+        {"p-name": "Chuẩn bị changelog"}, {"p-name": "Kiểm thử hồi quy"},
+    ]
+
+
+@pytest.mark.parametrize(("title", "table"), [("Untitled", "Table"), ("", "Database"), ("Trang mới", "Table 2")])
+def test_an_empty_table_without_a_topic_is_asked_back_without_the_model(title, table) -> None:
+    provider = FakeLLMProvider([])
+    response = asyncio.run(ModificationPlannerService(provider).process(ModificationPlannerRequest(
+        instruction=f"thêm dòng vào bảng {table}", context=empty_release(title, table))))
     assert provider.calls == []
     assert (response.provider, response.model) == ("rules", "unnamed-rows-v1")
     assert response.result.status == "NEED_MORE_CONTEXT"
-    assert "thêm 2 dòng vào bảng Tasks: A, B" in response.result.contextRequests[0].question
+    assert f"thêm 2 dòng vào bảng {table}: A, B" in response.result.contextRequests[0].question
+
+
+@pytest.mark.parametrize(("title", "table"), [("Untitled", "Activities"), ("Kế hoạch marketing tháng 12", "Table")])
+def test_either_a_page_title_or_a_table_name_is_a_topic(title, table) -> None:
+    provider = FakeLLMProvider([rows_answer({"p-name": "Lên ý tưởng"})])
+    response = asyncio.run(ModificationPlannerService(provider).process(ModificationPlannerRequest(
+        instruction=f"thêm dòng vào bảng {table}", context=empty_release(title, table))))
+    assert len(provider.calls) == 1
+    assert response.result.operations[0].rows[0].values == {"p-name": "Lên ý tưởng"}
+
+
+def test_an_empty_table_the_model_cannot_fill_is_asked_back() -> None:
+    provider = FakeLLMProvider([rows_answer({"p-name": "Dòng"}, {"p-name": ""})])
+    response = asyncio.run(ModificationPlannerService(provider).process(
+        ModificationPlannerRequest(instruction="thêm dòng vào bảng Tasks", context=empty_release())))
+    assert response.result.status == "NEED_MORE_CONTEXT"
+    assert response.result.operations == []
 
 
 def test_named_rows_still_skip_the_model() -> None:
