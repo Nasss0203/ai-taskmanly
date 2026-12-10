@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends
 from app.api.dependencies import require_internal_service_token
 from app.api.internal.v1.health import router as health_router
 from app.modules.embedding.router import router as embeddings_router
+from app.modules.general_question.router import router as general_question_router
 from app.modules.intent.router import router as intent_router
 from app.modules.modification_planner.router import (
     router as modification_planner_router,
@@ -55,6 +56,12 @@ router.include_router(
     page_question_router,
     prefix="/page-question",
     tags=["AI Page Question"],
+)
+
+router.include_router(
+    general_question_router,
+    prefix="/general-question",
+    tags=["AI General Question"],
 )
 
 router.include_router(

@@ -70,6 +70,7 @@ class Settings(BaseSettings):
     page_composition_llm_provider: TaskProvider | None = None
     modification_planner_llm_provider: TaskProvider | None = None
     page_question_llm_provider: TaskProvider | None = None
+    general_question_llm_provider: TaskProvider | None = None
     llm_fallback_to_ollama: bool = True
 
     gemini_api_key: SecretStr = SecretStr("")
@@ -102,6 +103,7 @@ class Settings(BaseSettings):
         return "gemini" in (
             self.writing_llm_provider, self.continue_llm_provider, self.page_composition_llm_provider,
             self.modification_planner_llm_provider, self.page_question_llm_provider,
+            self.general_question_llm_provider,
         )
 
     @model_validator(mode="after")

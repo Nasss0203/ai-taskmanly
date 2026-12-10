@@ -14,6 +14,7 @@ from app.modules.intent.services.intent_rules import (
     directive_text,
     draft_result,
     edit_evidence,
+    general_question_allowed,
     inline_source,
     is_page_summary,
     is_read_only,
@@ -90,6 +91,8 @@ class IntentService:
             return result('UNCLEAR')
         if isinstance(classification, IntentResult) and classification.intent == 'PAGE_QUESTION':
             return classification
+        if classification.intent == 'GENERAL_QUESTION':
+            return result('GENERAL_QUESTION') if general_question_allowed(request) else result('OTHER')
         # M7 (H1): "tìm trang có nói về X rồi thêm …" starts like a read-only
         # request but edits the Page it finds.
         if classification.intent == 'MODIFY_PAGE' and content_page_reference(source) is not None:

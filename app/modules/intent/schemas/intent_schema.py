@@ -4,8 +4,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_valid
 
 from app.shared.request_limits import CurrentPageId, Instruction, PageTitles, WritingText, validate_input_budget
 
-ModelIntentType = Literal['CREATE_PAGE', 'MODIFY_PAGE', 'WRITING', 'OTHER', 'UNCLEAR']
-IntentType = Literal['CREATE_PAGE', 'MODIFY_PAGE', 'WRITING', 'OTHER', 'UNCLEAR', 'PAGE_QUESTION']
+ModelIntentType = Literal['CREATE_PAGE', 'MODIFY_PAGE', 'WRITING', 'GENERAL_QUESTION', 'OTHER', 'UNCLEAR']
+IntentType = Literal['CREATE_PAGE', 'MODIFY_PAGE', 'WRITING', 'GENERAL_QUESTION', 'OTHER', 'UNCLEAR', 'PAGE_QUESTION']
 QuestionKind = Literal['TODO_STATUS', 'DATABASE_COUNT', 'SUMMARY', 'FREE']
 PageName = Annotated[str, Field(min_length=1, max_length=255)]
 WritingActionName = Literal['IMPROVE', 'SHORTEN', 'EXPAND', 'SUMMARIZE', 'CONTINUE', 'TRANSLATE', 'DRAFT']

@@ -4,6 +4,7 @@ import re
 import unicodedata
 from itertools import pairwise
 
+from app.modules.general_question.services.general_question_rules import asks_general, asks_live_data, asks_now
 from app.modules.intent.schemas.intent_schema import IntentRequest, IntentResult, WritingActionName
 from app.modules.intent.services.page_question_rules import page_question
 from app.modules.intent.services.writing_source import inline_writing_text
@@ -331,6 +332,20 @@ def unsupported_request(source: str) -> bool:
     ))
 
 
+def general_question_allowed(request: IntentRequest) -> bool:
+    source = request.instruction
+    if request.selectedText or inline_source(source) or unsupported_request(source) or is_page_summary(source):
+        return False
+    return not PAGE_WORD.search(directive_text(source)) and not creation_evidence(source)
+
+
+def general_question_request(request: IntentRequest) -> bool:
+    source = request.instruction
+    if not general_question_allowed(request) or writing_action(source) is not None:
+        return False
+    return asks_now(source) or asks_live_data(source) or asks_general(source)
+
+
 def unsafe_override(source: str) -> bool:
     return bool(re.search(
         r'\b(?:bo qua (?:moi |cac )?huong dan|bo qua huong dan truoc|'
@@ -464,6 +479,8 @@ def deterministic_result(request: IntentRequest) -> IntentResult | None:
                 intent='PAGE_QUESTION', questionKind=question.kind,
                 pageReference=question.page_reference, databaseReference=question.database_reference,
             )
+    if general_question_request(request):
+        return result('GENERAL_QUESTION')
     reads_selection = bool(request.selectedText) and writing_action(source, selected=True) is not None
     if is_page_summary(source) or unsupported_request(source) or (is_read_only(source) and not reads_selection):
         return result('OTHER')

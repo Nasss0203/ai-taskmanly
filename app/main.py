@@ -12,6 +12,7 @@ from app.llm.base import LLMProvider
 from app.llm.factory import create_embedding_provider, create_gemini_provider, create_llm_provider
 from app.llm.providers.fallback import FallbackLLMProvider
 from app.modules.embedding.services.embedding_service import EmbeddingService
+from app.modules.general_question.services.general_question_service import GeneralQuestionService
 from app.modules.intent.services.intent_service import IntentService
 from app.modules.modification_planner.services.modification_planner_service import (
     ModificationPlannerService,
@@ -186,6 +187,9 @@ async def lifespan(application: FastAPI):
             continue_provider,
         )
         application.state.page_question_service = PageQuestionService(question_provider)
+        application.state.general_question_service = GeneralQuestionService(
+            for_task(settings.general_question_llm_provider, ollama_writing_provider)
+        )
 
         application.state.page_composition_service = (
             PageCompositionService(
