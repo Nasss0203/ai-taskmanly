@@ -70,6 +70,8 @@ def test_a_recently_created_page_is_not_a_new_page(instruction) -> None:
     "Tạo trang Họp tuần. Thêm 2 hàng: Chuẩn bị slide, Gửi lịch",
     "Tạo trang Chi tiêu có bảng Khoản chi gồm cột Tên, Số tiền. Ghi thêm 2 dòng: Ăn trưa, Xăng xe",
     "Tạo trang Đọc sách. Thêm dòng: Nhà giả kim",
+    "Tạo trang Meta 2.0 và thêm database có dữ liệu ví dụ",
+    "Tạo trang Meta 2.0 và thêm một bảng dữ liệu mẫu",
 ])
 def test_creating_a_page_then_writing_its_tasks_is_one_command(instruction) -> None:
     assert rules(instruction) == "CREATE_PAGE"
@@ -83,6 +85,7 @@ def test_creating_a_page_then_writing_its_tasks_is_one_command(instruction) -> N
     "Tạo trang Họp tuần. Thêm to-do Gọi khách vào trang Kế hoạch",
     "Tạo trang Kho mới. Thêm 2 dòng vào trang Kho cũ",
     "Tạo trang Kho mới rồi thêm dòng Gọi thợ vào trang Kho cũ",
+    "Tạo trang Meta 2.0 và thêm database vào trang Họp tuần",
 ])
 def test_a_second_command_on_another_target_still_asks(instruction) -> None:
     assert read(instruction, model("CREATE_PAGE")) == "UNCLEAR"
@@ -145,3 +148,10 @@ def test_a_conservative_model_answer_is_not_promoted() -> None:
 
 def test_a_new_page_named_like_a_real_page_still_asks() -> None:
     assert read("tạo một bảng Kho cũ với các cột Ngày, Khoản chi", model("CREATE_PAGE"), titles=["Kho cũ"]) == "UNCLEAR"
+
+
+def test_a_new_page_with_related_data_and_a_sample_database_is_not_two_commands() -> None:
+    instruction = ("Tạo giúp tôi 1 page có tên là Meta 2.0 và trong đó có các dữ liệu liên quan "
+                   "và thêm database có các dữ liệu ví dụ")
+    assert rules(instruction) != "UNCLEAR"
+    assert read(instruction, model("CREATE_PAGE")) == "CREATE_PAGE"
