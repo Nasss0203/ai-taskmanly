@@ -68,6 +68,11 @@ def test_a_table_the_sentence_gives_no_rows_for_stays_empty() -> None:
     assert result.databases[0].rows == []
 
 
+def test_an_example_of_the_wording_is_not_a_request_for_rows() -> None:
+    sentence = "Tạo trang Cho thuê nhà có bảng Tasks, ví dụ: cột Tên, Trạng thái (Todo, Done)"
+    assert complete_databases(invented(), sentence).databases[0].rows == []
+
+
 def test_a_table_only_request_drops_invented_todos_and_lines_about_the_columns() -> None:
     result = complete_databases(invented(), ONLY_TABLE)
     texts = [b.content.text for b in result.blocks if b.type != "DATABASE_VIEW"]
@@ -118,6 +123,8 @@ def test_listed_content_keeps_its_lines_but_drops_echoes_of_the_table() -> None:
     "Tạo trang Cho thuê nhà có bảng Tasks gồm cột Tên, Trạng thái (Todo, Done) gồm các dòng: Task 1, Task 2",
     "Tạo trang Cho thuê nhà có bảng Tasks gồm cột Tên, Trạng thái với 2 dòng mẫu",
     "Create a page Rent with a Tasks table with columns Name, Status and sample rows",
+    "Tạo trang Cho thuê nhà và thêm database có các dữ liệu ví dụ",
+    "Tạo trang Cho thuê nhà có bảng Tasks với dữ liệu minh họa",
 ])
 def test_rows_stay_when_the_sentence_asks_for_them(sentence) -> None:
     assert len(complete_databases(invented(), sentence).databases[0].rows) == 2

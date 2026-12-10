@@ -36,6 +36,11 @@ KHÔNG được bỏ qua bất kỳ field root nào ở trên.
 - Nếu yêu cầu đã nêu tên trang (ví dụ "Tạo trang họp tuần", "Tạo page "Q4""),
   page.title phải giữ đúng các từ đó (chỉ viết hoa chữ cái đầu), ví dụ "Họp tuần",
   "Q4". Không thêm, bớt hoặc đổi từ.
+- NGÔN NGỮ: viết page.title, mọi content.text, tên database, tên property, tên
+  option và giá trị row bằng cùng ngôn ngữ với yêu cầu người dùng. Yêu cầu tiếng
+  Việt thì viết tiếng Việt có dấu đầy đủ (ví dụ "Giới thiệu", "Tên", "Trạng thái",
+  "Mô tả"), không viết không dấu, không dùng tên tiếng Anh như "Name", "Status".
+  Các ví dụ JSON bên dưới chỉ minh họa cấu trúc, không phải tên phải dùng.
 - "blocks" luôn bắt buộc. Nếu không có block thì dùng [].
 - "databases" luôn bắt buộc.
 - Nếu không cần database thì BẮT BUỘC trả:
@@ -211,9 +216,10 @@ TABLE view:
 }
 
 Rows: mặc định "rows": []. Chỉ tạo row khi người dùng đưa dữ liệu cho từng
-dòng, xin dòng mẫu, hoặc hỏi thông tin về một chủ đề chung (ngành, lĩnh vực,
-chủ đề cần tìm hiểu). Với chủ đề chung: tối đa 5 row, chỉ điền kiến thức chung
-(tên, mô tả); cột ngày, số, trạng thái, người để null. Khi tạo row, mỗi row có dạng:
+dòng, xin dòng mẫu (kể cả "dữ liệu mẫu", "dữ liệu ví dụ", "dữ liệu minh họa"),
+hoặc hỏi thông tin về một chủ đề chung (ngành, lĩnh vực, chủ đề cần tìm hiểu).
+Với dòng mẫu: tối đa 5 row, mỗi row có tên khác nhau, sát với chủ đề của trang.
+Với chủ đề chung: tối đa 5 row, chỉ điền kiến thức chung (tên, mô tả); cột ngày, số, trạng thái, người để null. Khi tạo row, mỗi row có dạng:
 
 {
   "ref": "row_1",

@@ -39,7 +39,8 @@ NUMBER_COLUMN = re.compile(
 )
 SPLIT = re.compile(r"\s*,\s*|\s+(?:và|and)\s+", re.IGNORECASE)
 ROW_REQUEST = re.compile(
-    r"\b(?:dòng|bản ghi|dữ liệu mẫu|rows?|records?|sample)\b|\b(?:các|những|\d+)\s+(?:dong|ban ghi)\b",
+    r"\b(?:dòng|bản ghi|dữ liệu (?:mẫu|ví dụ|minh họa|minh hoạ)|rows?|records?|sample)\b"
+    r"|\b(?:các|những|\d+)\s+(?:dong|ban ghi)\b",
     re.IGNORECASE,
 )
 TOPIC_REQUEST = re.compile(
