@@ -88,9 +88,9 @@ def _trim(folded: list[str], start: int, end: int) -> tuple[int, int, bool]:
                 start, changed = start + size, True
                 break
         else:
-            for size in (_ends(folded, end, TAIL),):
-                if size and end - size >= start:
-                    end, changed = end - size, True
+            for tail_size in (_ends(folded, end, TAIL),):
+                if tail_size and end - tail_size >= start:
+                    end, changed = end - tail_size, True
             for back in range(2, 6):
                 if end - back >= start and (_language_at(folded, end - back) == back or _style_at(folded, end - back) == back):
                     styled = styled or _style_at(folded, end - back) == back
