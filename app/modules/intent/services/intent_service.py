@@ -14,6 +14,7 @@ from app.modules.intent.services.intent_rules import (
     directive_text,
     draft_result,
     edit_evidence,
+    edits_named_block,
     general_question_allowed,
     inline_source,
     is_page_summary,
@@ -119,7 +120,7 @@ class IntentService:
             if action and not has_page and (request.selectedText or inline_source(source)):
                 return result('UNCLEAR')
             if not has_page and not request.currentPageId:
-                return result('UNCLEAR')
+                return result('MODIFY_PAGE', clarify=True) if edits_named_block(source) else result('UNCLEAR')
             evidence = detect_with_titles(source, has_current_page=bool(request.currentPageId),
                                           titles=tuple(request.pageTitles))
             return result('MODIFY_PAGE', clarify=evidence.reference_type == 'UNRESOLVED'

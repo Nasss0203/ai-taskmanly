@@ -155,3 +155,28 @@ def test_a_new_page_with_related_data_and_a_sample_database_is_not_two_commands(
                    "và thêm database có các dữ liệu ví dụ")
     assert rules(instruction) != "UNCLEAR"
     assert read(instruction, model("CREATE_PAGE")) == "CREATE_PAGE"
+
+
+def asks(instruction, intent="UNCLEAR"):
+    request = IntentRequest(instruction=instruction)
+    return asyncio.run(IntentService(model(intent)).process(request)).result
+
+
+@pytest.mark.parametrize("instruction", [
+    "thêm 1 heading có tên là Hôm nay ăn gì",
+    "tạo giúp tôi thêm 1 database có tên là love you đi",
+    "tạo cho mình thêm to-do Gọi khách",
+])
+@pytest.mark.parametrize("answer", ["UNCLEAR", "MODIFY_PAGE"])
+def test_adding_a_block_without_a_page_asks_which_page(instruction, answer) -> None:
+    found = asks(instruction, answer)
+    assert (found.intent, found.needsClarification) == ("MODIFY_PAGE", True)
+
+
+@pytest.mark.parametrize("instruction", ["viết đi", "Thêm checklist", "thêm vài câu giải thích cho đoạn này"])
+def test_a_vague_edit_without_a_page_still_does_not_understand(instruction) -> None:
+    assert asks(instruction, "MODIFY_PAGE").intent == "UNCLEAR"
+
+
+def test_creating_one_more_page_is_still_a_new_page() -> None:
+    assert read("tạo thêm 1 trang Họp tuần", model("CREATE_PAGE")) == "CREATE_PAGE"

@@ -24,6 +24,7 @@ from app.modules.modification_planner.services.explicit_content import (
 from app.modules.modification_planner.services.sentence_normalize import normalize_instruction
 from app.modules.modification_planner.services.sentence_text import Folded, fold, text_key
 from app.modules.modification_planner.services.todo_status import PLAN_ADAPTER
+from app.shared.block_kinds import shape_of
 from app.shared.list_markers import strip_list_marker
 
 EXPLICIT_CONTENT_MODEL = "explicit-content-v1"
@@ -49,6 +50,8 @@ def _block(kind: str, text: str) -> dict[str, Any]:
         return {"type": "TODO", "content": {"text": strip_list_marker(text), "checked": False}}
     if kind == "HEADER":
         return {"type": "HEADER", "content": {"text": text}, "styleConfig": {"level": HEADER_LEVEL}}
+    if shape_of(kind) == "none":
+        return {"type": kind, "content": {}}
     return {"type": kind, "content": {"text": text}}
 
 
@@ -134,7 +137,7 @@ def plan_explicit_content(
         text_key(block.content["text"]) for block in context.blocks
         if isinstance(block.content, dict) and isinstance(block.content.get("text"), str)
     }
-    if any(text_key(value) in existing for _, value in blocks):
+    if any(value and text_key(value) in existing for _, value in blocks):
         return None
     parent, after = place
     return PLAN_ADAPTER.validate_python({

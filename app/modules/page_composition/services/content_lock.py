@@ -63,6 +63,7 @@ DESCRIBED = re.compile(
 TASK_HEAD = re.compile(r"checklist|check list|to-?do|việc|nhiệm vụ|task|kế hoạch|plan", re.IGNORECASE)
 SECTION_HEAD = re.compile(r"(?:mục|phần|heading|tiêu đề|sections?|headings?)\s*$", re.IGNORECASE)
 PLACEHOLDER = re.compile(r"\x00(\d+)\x00")
+COMPOSED_KINDS = ("TODO", "HEADER", "QUOTE", "TEXT")
 KIND_WORD = re.compile(rf"(?:{_KIND})", re.IGNORECASE)
 TASK_LIST = re.compile(
     r"^(?:(?:các|những|cac|nhung)\s+)?(?:việc|viec|to-?dos?|nhiệm vụ|nhiem vu|tasks?)\s*:\s*"
@@ -181,6 +182,8 @@ def _explicit_blocks(rest: str) -> tuple[str | None, list[tuple[str, str]]] | No
     restored = PLACEHOLDER.sub(lambda match: quoted[int(match.group(1))], body)
     named_like_kind = KIND_WORD.fullmatch(body.split(",", 1)[0].strip()) is not None
     blocks = None if SECTION_HEAD.search(head) or named_like_kind else parse_explicit_blocks(f"thêm {restored}")
+    if blocks and any(kind not in COMPOSED_KINDS for kind, _ in blocks):
+        blocks = None
     if blocks and len(blocks) == 1 and blocks[0][0] in ("TEXT", "HEADER", "QUOTE") and "," in blocks[0][1]:
         return None
     if blocks is None:

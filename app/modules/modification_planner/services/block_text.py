@@ -21,9 +21,10 @@ from app.modules.modification_planner.services.sentence_text import (
     text_key,
 )
 from app.modules.modification_planner.services.todo_status import PLAN_ADAPTER
+from app.shared.block_kinds import text_types
 from app.shared.list_markers import LIST_MARKER
 
-EDITABLE_TYPES = ("TEXT", "HEADER", "QUOTE", "TODO", "TOGGLE")
+EDITABLE_TYPES = text_types()
 MAX_TEXT_LENGTH = 2000
 LISTED_BLOCKS = 10
 MIN_NAME_LETTERS = 2

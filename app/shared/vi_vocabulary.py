@@ -41,6 +41,18 @@ def words(*groups: str, marked: bool = False) -> list[str]:
     return found
 
 
-def pattern(*groups: str, marked: bool = False) -> str:
-    ordered = sorted(words(*groups, marked=marked), key=lambda word: (-len(word), word))
+def spelled(word_list: list[str], marked: bool = False) -> list[str]:
+    found: list[str] = []
+    for word in word_list:
+        spellings = [unicodedata.normalize("NFC", word), fold(word)] if marked else [fold(word)]
+        found += [spelling for spelling in spellings if spelling not in found]
+    return found
+
+
+def alternation(spellings: list[str]) -> str:
+    ordered = sorted(set(spellings), key=lambda word: (-len(word), word))
     return "(?:" + "|".join(re.escape(word).replace(r"\ ", r"\s+") for word in ordered) + ")"
+
+
+def pattern(*groups: str, marked: bool = False) -> str:
+    return alternation(words(*groups, marked=marked))

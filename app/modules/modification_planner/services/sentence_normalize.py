@@ -47,6 +47,9 @@ GIVE_PAGE = re.compile(
 DONE_SHORT = re.compile(r"(?<=\bxong) r(?=[\s.!?]*$)")
 # "cho mình cái checklist …" asks for a block: it reads "thêm checklist …".
 GIVE_ME = re.compile(rf"^{LET_ME_WORDS}(?: (?:cai|mot|them))? (?={KIND}\b)")
+CREATE_MORE = re.compile(
+    rf"^{CREATE_VERB}(?: (?:giup|gium|cho))?(?: (?:minh|toi|em))? them (?!(?:(?:mot|1|cai) )*(?:trang|page)\b)"
+)
 TAIL = re.compile(rf"(?:[\s,]+{pattern('tail')})+[\s.!?]*$")
 # "đi", "với", "nữa", "cảm ơn" also end content ("bữa trưa mang đi", "thiệp cảm ơn"):
 # dropped only when the sentence adds nothing ("xoá cái X đi", "giúp mình với").
@@ -163,6 +166,7 @@ def normalize_instruction(instruction: str) -> str:
     text = _sub(text, DONE_SHORT, lambda m, f: " rồi")
     text = _sub(text, TICK_WORD, lambda m, f: "bỏ tích" if m.group("untick") else "tích")
     text = _sub(text, GIVE_ME, lambda m, f: "thêm ")
+    text = _sub(text, CREATE_MORE, lambda m, f: "thêm ")
     # Only "làm …" or help words change; a plain "Tạo trang" keeps its own words.
     text = _sub(text, CREATE_PAGE, lambda m, f: "tạo " if m.group(0) != "tao " else f.original(*m.span()))
     if CREATE_START.match(Folded(text).value):

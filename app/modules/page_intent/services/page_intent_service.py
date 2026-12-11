@@ -4,6 +4,7 @@ from pydantic import ValidationError
 
 from app.core.exceptions import InvalidLLMResponseError
 from app.llm.base import LLMProvider
+from app.modules.intent.services.intent_rules import PAGE_WORD, directive_text, edits_named_block
 from app.modules.modification_planner.services.sentence_normalize import normalize_edit_instruction
 from app.modules.page_intent.prompts.page_intent_prompt import SYSTEM_PROMPT
 from app.modules.page_intent.schemas.page_intent_schema import (
@@ -144,6 +145,19 @@ class PageIntentService:
                 }),
                 provider="deterministic",
                 model="scoped-page-reference-v1",
+            )
+        if (not request.currentPageId and edits_named_block(request.instruction)
+                and not PAGE_WORD.search(directive_text(request.instruction))):
+            return PageIntentResponse(
+                result=PageIntentExtraction.model_validate({
+                    "intent": "MODIFY_PAGE",
+                    "referenceType": "UNRESOLVED",
+                    "pageReference": None,
+                    "instruction": request.instruction,
+                    "needsClarification": True,
+                }),
+                provider="deterministic",
+                model="block-without-page-v1",
             )
         if request.pageTitles:
             has_current_page = bool(request.currentPageId)

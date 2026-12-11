@@ -17,6 +17,7 @@ from app.modules.modification_planner.schemas.modification_planner_schema import
     SetBlockTextOperation,
     SetTodoCheckedOperation,
 )
+from app.shared.block_kinds import text_types
 
 WRITABLE_PROPERTY_TYPES = frozenset(
     {
@@ -283,7 +284,7 @@ def _validate_option_id(
         )
 
 
-EDITABLE_TEXT_BLOCK_TYPES = frozenset({"TEXT", "HEADER", "QUOTE", "TODO", "TOGGLE"})
+EDITABLE_TEXT_BLOCK_TYPES = text_types()
 
 
 def _descendants(

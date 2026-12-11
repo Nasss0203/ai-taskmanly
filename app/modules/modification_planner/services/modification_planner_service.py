@@ -81,6 +81,7 @@ from app.modules.modification_planner.validators.modification_planner_semantic_v
     ModificationPlannerSemanticValidationError,
     validate_modification_plan_semantics,
 )
+from app.shared.block_kinds import shape_of
 from app.shared.json_parser import parse_json_object
 from app.shared.list_markers import has_list_marker, strip_list_marker
 
@@ -675,7 +676,7 @@ class ModificationPlannerService:
         operations = data.get("operations") or []
         if blocks is None or not operations or any(op.get("type") != "INSERT_BLOCKS" for op in operations):
             return plan
-        current = [(block.get("type"), (block.get("content") or {}).get("text"))
+        current = [(block.get("type"), (block.get("content") or {}).get("text", ""))
                    for op in operations for block in op.get("blocks") or []]
         if len(operations) == 1 and current == blocks:
             return plan
@@ -688,6 +689,8 @@ class ModificationPlannerService:
             elif kind == "HEADER":
                 locked.append({"type": "HEADER", "content": {"text": text},
                                **({"styleConfig": levels.pop(0)} if levels else {})})
+            elif shape_of(kind) == "none":
+                locked.append({"type": kind, "content": {}})
             else:
                 locked.append({"type": kind, "content": {"text": text}})
         first = operations[0]

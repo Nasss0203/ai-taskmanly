@@ -722,17 +722,28 @@ class HeaderBlockInput(
 
 
 
+class PlainTextBlockInput(ModificationPlannerBaseModel):
+    type: Literal["CALLOUT", "BULLETED_LIST", "NUMBERED_LIST"]
+    content: TextBlockContent
+
+
+class EmptyBlockContent(ModificationPlannerBaseModel):
+    pass
+
+
+class DividerBlockInput(ModificationPlannerBaseModel):
+    type: Literal["DIVIDER"]
+    content: EmptyBlockContent
+
+
 ModificationBlockInput = Annotated[
-
     TextBlockInput
-
     | QuoteBlockInput
-
     | ToggleBlockInput
-
     | TodoBlockInput
-
-    | HeaderBlockInput,
+    | HeaderBlockInput
+    | PlainTextBlockInput
+    | DividerBlockInput,
 
     Field(discriminator="type"),
 

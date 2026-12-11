@@ -569,3 +569,23 @@ def test_unaccented_requests_without_an_edit_are_not_edits(source):
     provider = FakeLLMProvider([json.dumps(UNCLEAR, ensure_ascii=False)] * 2)
     actual = asyncio.run(PageIntentService(provider).process(PageIntentRequest(instruction=source)))
     assert actual.result.intent != "MODIFY_PAGE"
+
+
+@pytest.mark.parametrize("text", [
+    "thêm 1 heading có tên là Hôm nay ăn gì",
+    "tạo giúp tôi thêm 1 database có tên là love you đi",
+])
+def test_a_block_without_a_page_asks_which_page_without_the_model(text):
+    provider = FakeLLMProvider([json.dumps(result(intent="OTHER", reference_type="UNRESOLVED", page_reference=None))])
+    response = asyncio.run(PageIntentService(provider).process(PageIntentRequest(instruction=text)))
+    assert (response.result.intent, response.result.referenceType, response.result.needsClarification) == (
+        "MODIFY_PAGE", "UNRESOLVED", True)
+    assert response.provider == "deterministic" and provider.calls == []
+
+
+def test_a_block_with_an_open_page_still_edits_that_page():
+    provider = FakeLLMProvider([json.dumps(result(reference_type="CURRENT_PAGE", page_reference=None,
+                                                  instruction="thêm 1 heading có tên là Hôm nay ăn gì"))])
+    request = PageIntentRequest(instruction="thêm 1 heading có tên là Hôm nay ăn gì", currentPageId="page-1")
+    response = asyncio.run(PageIntentService(provider).process(request))
+    assert response.result.referenceType == "CURRENT_PAGE"

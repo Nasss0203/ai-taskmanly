@@ -21,6 +21,7 @@ from app.modules.page_intent.services.page_reference_evidence import (
     mask_quoted_text,
     source_backed_edit_instruction,
 )
+from app.shared.block_kinds import kind_pattern
 from app.shared.vi_vocabulary import pattern, words
 
 PAGE_WORD = re.compile(r'(?<!\w)(?<!tinh )(?:page|trang)(?!\w)(?!\s+thai\b)(?!\s+trong(?:\s+hon\b|\s*(?:[,.!?]|$)))',
@@ -455,6 +456,41 @@ def multiple_commands(source: str) -> bool:
             and not creation_evidence(source))
 
 
+ADD_NAMED_BLOCK = re.compile(
+    r'^(?:them|chen|bo sung)\s+(?:(?:mot|1|cai)\s+)?(?:'
+    r'(?:heading|tieu de|to-do|todo|checklist|doan van|ghi chu|trich dan|database|bang|co so du lieu|'
+    + '|'.join(kind_pattern(name) for name in ('TOGGLE', 'CALLOUT', 'BULLETED_LIST', 'NUMBERED_LIST'))
+    + r')\s+\S|' + kind_pattern('DIVIDER') + r'(?:\s+(?:di|nhe|nha))?\s*$)'
+)
+
+
+def adds_named_block(source: str) -> bool:
+    return ADD_NAMED_BLOCK.match(directive_text(source)) is not None
+
+
+NAMED_TARGET = r'(?:\s+(?!(?:no|nay|do|kia|cai (?:nay|do|kia))\s*$)\S|\s{3})'
+EDIT_NAMED_BLOCK = re.compile(
+    r'^(?:'
+    r'(?:them|bo sung|dien(?: them)?)\s+(?:(?:\d+|mot vai|vai|mot so|hai|ba|bon|nam)\s+)?(?:dong|hang|ban ghi)\b'
+    r'.*\s(?:vao|cho|trong)\s+(?:cai\s+)?(?:bang|database|co so du lieu)'
+    r'(?!\s+(?:nay|do|kia|vua (?:them|tao)|moi tao|tren)\b)' + NAMED_TARGET
+    + r'|(?:xoa|go)(?:\s+bo)?\s+(?:cai\s+)?(?:heading|tieu de|to-do|todo|checklist|doan van|ghi chu|trich dan)'
+    + NAMED_TARGET
+    + r'|(?:sua|doi)\s+(?:heading|tieu de|to-do|todo|doan van|ghi chu|trich dan)\s+(?:\S.*\s|\s{2,})(?:thanh|sang)\s+\S'
+    r'|(?:tich|danh dau(?:\s+xong)?|bo tich|bo danh dau)\s+(?:to-do|todo|viec)' + NAMED_TARGET
+    + r')'
+)
+
+
+SECOND_EDIT = re.compile(r'\s(?:va|roi|sau do|,)\s*(?:them|chen|xoa|go|sua|doi|tich|danh dau|bo tich)\s')
+
+
+def edits_named_block(source: str) -> bool:
+    text = directive_text(source)
+    return adds_named_block(source) or (
+        EDIT_NAMED_BLOCK.match(text) is not None and SECOND_EDIT.search(text) is None)
+
+
 def deterministic_result(request: IntentRequest) -> IntentResult | None:
     source = request.instruction
     if unsafe_override(source) or multiple_commands(source):
@@ -512,7 +548,9 @@ def deterministic_result(request: IntentRequest) -> IntentResult | None:
     if edit_evidence(request):
         if request.currentPageId:
             return result('MODIFY_PAGE')
-        return None if request.selectedText and not has_page else result('UNCLEAR')
+        if request.selectedText and not has_page:
+            return None
+        return result('MODIFY_PAGE', clarify=True) if edits_named_block(source) else result('UNCLEAR')
     if text.strip(' .!?') in {'voi', 'giup toi voi', 'sua di', 'abc', '', '🙂', 'lam cho tot hon', 'ok', 'cai do', 'lam tiep di', 'them', 'nhu luc nay'}:
         return result('UNCLEAR')
     if VAGUE_POINTING.match(text.strip(' .!?')):

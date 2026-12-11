@@ -12,6 +12,7 @@ import re
 import unicodedata
 
 from app.modules.modification_planner.services.sentence_text import COMMAND_PREFIX, Folded, page_target
+from app.shared.block_kinds import insertable_kinds, kind_pattern, label_kinds, shape_of
 from app.shared.vi_vocabulary import pattern, words
 
 # Polite words only as written: "chủ nhà" and "mang đi" keep their last word.
@@ -34,19 +35,16 @@ INSERT = re.compile(rf"^(?:thêm|them|chèn|chen|bổ sung|bo sung|ghi thêm|ghi
 _COUNT = rf"{pattern('count_words', marked=True)}|{pattern('count_words')}"
 _QTY = rf"(?:(?:một|mot|vài|vai|các|cac|những|nhung|a|an|the|new|mới|moi|another|\d+|{_COUNT})\s+)*"
 # Longest spellings first; "checklist" may follow a one-word name ("a QA checklist").
-_KINDS = (
+_KIND_SPELLINGS = {
     # K4 (kế hoạch nội dung không ngoặc kép): "danh sách mua sắm gồm a, b", "ghi chú X".
     # S1: "with todos a, b" / "với các to-do a, b": a plural kind lists its items.
-    ("LIST", (r"to-do list|todo list|task list|check list|checklist|danh sách việc cần làm|danh sach viec can lam|"
-              r"danh sách việc|danh sach viec|việc cần làm|"
-              r"viec can lam|danh sách|danh sach|to-dos|todos")),
-    ("HEADER", rf"heading|tiêu đề|tieu de|{pattern('object_label_extra', marked=True)}|{pattern('object_label_extra')}"),
-    ("TODO", r"to-do|todo|việc|viec"),
-    ("QUOTE", r"trích dẫn|trich dan|quote"),
-    ("TEXT", (r"đoạn văn bản|doan van ban|đoạn văn|doan van|đoạn ghi chú|doan ghi chu|dòng ghi chú|dong ghi chu|"
-              r"đoạn chữ|doan chu|đoạn|doan|paragraph|text|dòng chữ|dong chu|dòng|dong|"
-              rf"line|ghi chú|ghi chu|{pattern('object_content_extra', marked=True)}|{pattern('object_content_extra')}")),
-)
+    "LIST": ("to-do list", "todo list", "task list", "check list", "danh sách việc cần làm", "danh sách việc",
+             "to-dos", "todos"),
+    "HEADER": tuple(words("object_label_extra", marked=True)),
+    "TEXT": ("đoạn văn bản", "đoạn ghi chú", "dòng ghi chú", "đoạn chữ", "dòng chữ",
+             *words("object_content_extra", marked=True)),
+}
+_KINDS = tuple((name, kind_pattern(name, *_KIND_SPELLINGS.get(name, ()))) for name in insertable_kinds())
 _KIND = "|".join(pattern for _, pattern in _KINDS)
 OBJECT = re.compile(
     rf"^{_QTY}(?:\S+\s+(?=(?:{_KINDS[0][1]})\b))?(?P<kind>{_KIND})(?![\w-])\s*(?P<rest>.*)$",
@@ -79,6 +77,13 @@ ITEM_SEPARATOR = re.compile(r"\s*[,;]\s*")
 AND = re.compile(r"\s+(?:và|va|and)\s+", re.IGNORECASE)
 # "checklist item under Details": "item" says what is added, it is no topic.
 ITEM_WORD = re.compile(r"^(?:items?|mục)(?![\w-])\s*", re.IGNORECASE)
+# "thêm heading có tên là Hôm nay ăn gì": the name is what follows.
+NAMING = re.compile(
+    r"^(?:(?:có|co)\s+(?:tên|ten)(?:\s+(?:là|la))?|(?:tên|ten)\s+(?:là|la)|(?:với|voi)\s+(?:tên|ten))(?:\s+|$)",
+    re.IGNORECASE,
+)
+# "với tên Nam đi": after a naming phrase a closing "đi" is polite, not the name.
+NAMED_GO = re.compile(rf"\s+{pattern('trailing_go', marked=True)}\s*$", re.IGNORECASE)
 # A topic still holding a place word was not cut cleanly ("how to cook pho").
 UNSURE_TOPIC = re.compile(
     r"\b(?:under|at|to|in|into|on|after|before|below|above|vào|vao|ở|tại|tai|dưới|duoi|sau|trước|truoc|trong)\b",
@@ -273,6 +278,13 @@ def parse_explicit_blocks(instruction: str) -> list[tuple[str, str]] | None:
             # "thêm to-do mua sắm: A, B": a list, not one block; unsure.
             if kind in ("TODO", "HEADER") and ":" in content_text:
                 return None
+            if shape_of(kind) == "none":
+                if content_text.strip():
+                    return None
+                blocks.append((kind, ""))
+                continue
+            if kind in label_kinds() and NAMING.match(content_text):
+                content_text = NAMED_GO.sub("", NAMING.sub("", content_text, count=1), count=1)
             content = _show(content_text, quoted)
             # S1 safety net: "heading Môn Anh với to-do học từ" names a second block.
             if not content or KIND_INSIDE.search(content_text):
