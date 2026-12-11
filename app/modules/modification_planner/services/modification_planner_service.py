@@ -42,6 +42,7 @@ from app.modules.modification_planner.schemas.modification_planner_schema import
 from app.modules.modification_planner.services.block_delete import plan_block_delete
 from app.modules.modification_planner.services.block_text import plan_block_text
 from app.modules.modification_planner.services.context_window import window_context
+from app.modules.modification_planner.services.database_create import DATABASE_CREATE_MODEL, plan_database_create
 from app.modules.modification_planner.services.database_rows import (
     DATABASE_ROWS_MODEL,
     ROWS_AND_BLOCKS_MODEL,
@@ -179,6 +180,7 @@ class ModificationPlannerService:
             (plan_todo_status, TODO_STATUS_MODEL),
             (plan_block_text, BLOCK_TEXT_MODEL),
             (plan_block_delete, BLOCK_DELETE_MODEL),
+            (plan_database_create, DATABASE_CREATE_MODEL),
             # A named section or table the Page lacks is asked back, never guessed.
             (plan_missing_target, MISSING_TARGET_MODEL),
             # Kế hoạch sửa lỗi tạo trang và bảng (P6): rows of a named table.

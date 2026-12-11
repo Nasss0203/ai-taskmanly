@@ -548,6 +548,49 @@ class CreateDatabaseRowsOperation(
 
 
 
+NewDatabasePropertyType = Literal["TITLE", "TEXT", "NUMBER", "SELECT", "DATE"]
+
+MAX_NEW_DATABASE_PROPERTIES = 20
+MAX_DATABASE_NAME_LENGTH = 255
+
+
+class NewDatabasePropertyInput(ModificationPlannerBaseModel):
+    name: NonBlankString
+    type: NewDatabasePropertyType
+    options: list[NonBlankString] = []
+
+    @model_validator(mode="after")
+    def options_only_for_select(self) -> NewDatabasePropertyInput:
+        if len(self.name) > MAX_DATABASE_NAME_LENGTH or any(len(option) > MAX_DATABASE_NAME_LENGTH for option in self.options):
+            raise ValueError("names are at most 255 characters")
+        if self.options and self.type != "SELECT":
+            raise ValueError("only a SELECT property has options")
+        if len({option.strip().casefold() for option in self.options}) != len(self.options):
+            raise ValueError("option names must be unique")
+        return self
+
+
+class CreateDatabaseOperation(ModificationPlannerBaseModel):
+    type: Literal["CREATE_DATABASE"]
+    parentBlockId: NonBlankString | None
+    afterBlockId: NonBlankString | None
+    name: NonBlankString
+    properties: Annotated[
+        list[NewDatabasePropertyInput],
+        Field(min_length=1, max_length=MAX_NEW_DATABASE_PROPERTIES),
+    ]
+
+    @model_validator(mode="after")
+    def one_title_first(self) -> CreateDatabaseOperation:
+        if len(self.name) > MAX_DATABASE_NAME_LENGTH:
+            raise ValueError("a database name is at most 255 characters")
+        if [prop.type for prop in self.properties].count("TITLE") != 1 or self.properties[0].type != "TITLE":
+            raise ValueError("a new database has exactly one TITLE property, first")
+        if len({prop.name.strip().casefold() for prop in self.properties}) != len(self.properties):
+            raise ValueError("property names must be unique")
+        return self
+
+
 class TextBlockContent(
 
     ModificationPlannerBaseModel,
@@ -813,6 +856,8 @@ class SetTodoCheckedOperation(ModificationPlannerBaseModel):
 AiModificationOperation = Annotated[
 
     CreateDatabaseRowsOperation
+
+    | CreateDatabaseOperation
 
     | InsertBlocksOperation
 

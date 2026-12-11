@@ -10,6 +10,7 @@ from app.modules.modification_planner.schemas.modification_planner_schema import
     AiPageContextBlock,
     AiPageContextDatabase,
     AiPageContextDatabaseProperty,
+    CreateDatabaseOperation,
     CreateDatabaseRowsOperation,
     DeleteBlockOperation,
     InsertBlocksOperation,
@@ -107,7 +108,7 @@ def validate_modification_plan_semantics(
             )
             continue
 
-        if isinstance(operation, InsertBlocksOperation):
+        if isinstance(operation, (InsertBlocksOperation, CreateDatabaseOperation)):
             _validate_insert_blocks(
                 operation,
                 context,
@@ -400,7 +401,7 @@ def _validate_set_todo_checked(
 
 
 def _validate_insert_blocks(
-    operation: InsertBlocksOperation,
+    operation: InsertBlocksOperation | CreateDatabaseOperation,
     context: AiPageContext,
 ) -> None:
     parent_block: AiPageContextBlock | None = None
