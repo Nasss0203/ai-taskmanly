@@ -2,4 +2,5 @@
 
 # Pytest runs both legacy characterization and new internal architecture tests.
 pytest==9.0.3
+pytest-cov==7.1.0
 ruff==0.17.6
