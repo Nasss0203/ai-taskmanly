@@ -130,7 +130,7 @@ startup.
 
 `deploy/staging/` runs this image next to Ollama on one GPU EC2 instance in
 the AI AWS account. NestJS calls it over HTTP on port 8000, allowed only from
-the backend's Elastic IP (`deploy/staging/aws/security-group.md`).
+the backend's VPC through VPC Peering (`deploy/staging/aws/security-group.md`).
 
 On the instance, `/opt/taskmanly-ai-staging/ai-staging.sh`:
 
