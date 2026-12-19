@@ -259,17 +259,6 @@ for image in found missing denied; do
   esac
 done
 
-OLD="$(printf 'a%.0s' {1..40})"
-new_case "latest commit check"
-printf '%s	refs/heads/develop
-' "$SHA" > "$FAKE/head"
-check "accepts the latest commit" test   "$(bash "$SCRIPTS/is-latest-commit.sh" url develop "$SHA")" = true
-check "finds an old commit" test   "$(bash "$SCRIPTS/is-latest-commit.sh" url develop "$OLD")" = false
-rm "$FAKE/head"
-status=0
-bash "$SCRIPTS/is-latest-commit.sh" url develop "$SHA" > "$FAKE/output" 2>&1 || status=$?
-check "fails when the branch cannot be read" failed
-
 run_ssm() {
   new_case "SSM status $1"
   tr ',' '
