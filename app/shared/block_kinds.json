@@ -1,0 +1,15 @@
+{
+  "_note": "Danh mục loại block dùng chung cho Ask AI (AI-BLOCKKINDS). Giống hệt be-task-management/src/modules/ai_assistant/application/services/ai-block-kinds.json. Viết có dấu; code tự bỏ dấu khi so. Thứ tự là thứ tự đọc câu \"thêm\" (LIST trước TODO). insert: câu \"thêm <loại> …\" được nhận; label: tên sau loại là dữ liệu, không cần ngoặc kép; enabled: AI được tạo hoặc sửa loại block này. shape none: block không có chữ (divider).",
+  "kinds": [
+    {"name": "LIST", "type": "TODO", "shape": "list", "words": ["checklist", "việc cần làm", "danh sách"], "insert": true, "label": false, "enabled": true},
+    {"name": "HEADER", "type": "HEADER", "shape": "header", "words": ["heading", "tiêu đề"], "insert": true, "label": true, "enabled": true},
+    {"name": "TODO", "type": "TODO", "shape": "todo", "words": ["to-do", "todo", "việc"], "insert": true, "label": false, "enabled": true},
+    {"name": "QUOTE", "type": "QUOTE", "shape": "text", "words": ["trích dẫn", "quote"], "insert": true, "label": false, "enabled": true},
+    {"name": "TEXT", "type": "TEXT", "shape": "text", "words": ["đoạn văn", "đoạn", "paragraph", "text", "dòng", "line", "ghi chú"], "insert": true, "label": false, "enabled": true},
+    {"name": "TOGGLE", "type": "TOGGLE", "shape": "text", "words": ["toggle"], "insert": true, "label": true, "enabled": true},
+    {"name": "CALLOUT", "type": "CALLOUT", "shape": "text", "words": ["callout"], "insert": true, "label": false, "enabled": true},
+    {"name": "BULLETED_LIST", "type": "BULLETED_LIST", "shape": "text", "words": ["bulleted list", "bullet list", "gạch đầu dòng"], "insert": true, "label": false, "enabled": true},
+    {"name": "NUMBERED_LIST", "type": "NUMBERED_LIST", "shape": "text", "words": ["numbered list"], "insert": true, "label": false, "enabled": true},
+    {"name": "DIVIDER", "type": "DIVIDER", "shape": "none", "words": ["divider", "đường kẻ", "đường phân cách"], "insert": true, "label": false, "enabled": true}
+  ]
+}

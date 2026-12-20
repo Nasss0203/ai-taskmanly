@@ -1,0 +1,285 @@
+{
+  "_note": "Kế hoạch sửa lỗi người dùng giả lập (S2–S5): câu gốc → câu sau chuẩn hoá. Dùng chung: ai-taskmanly/evaluation/normalization_cases.json và be-task-management/.../ai-sentence-normalize.cases.json (chép giống nhau). NestJS so sánh trên chữ đã bỏ dấu, bỏ ngoặc kép.",
+  "cases": [
+    {
+      "input": "Bạn có thể sửa giúp tôi A thành B được không",
+      "output": "sửa A thành B"
+    },
+    {
+      "input": "xoá giúp mình 2 việc in tài liệu với đặt phòng",
+      "output": "xoá in tài liệu và đặt phòng"
+    },
+    {
+      "input": "xoá 3 việc in tài liệu, đặt phòng",
+      "output": "xoá 3 việc in tài liệu, đặt phòng"
+    },
+    {
+      "input": "sửa Cập nhật báo cáo -> Cập nhật báo cáo tháng 11",
+      "output": "sửa Cập nhật báo cáo thành Cập nhật báo cáo tháng 11"
+    },
+    {
+      "input": "thêm to do làm đề 2024",
+      "output": "thêm to-do làm đề 2024"
+    },
+    {
+      "input": "thêm todo Ôn chương 4 vô môn toán",
+      "output": "thêm todo Ôn chương 4 vào môn toán"
+    },
+    {
+      "input": "delete the phone charger item",
+      "output": "delete phone charger"
+    },
+    {
+      "input": "việc gửi email chưa xong, bỏ đánh dấu đi",
+      "output": "bỏ tích gửi email"
+    },
+    {
+      "input": "ghi thêm vào tài liệu tham khảo: đề cương của cô Hạnh",
+      "output": "thêm đoạn văn \"đề cương của cô Hạnh\" vào tài liệu tham khảo"
+    },
+    {
+      "input": "Ghi chú lại giúp tôi: cuộc họp dời sang thứ Năm",
+      "output": "thêm ghi chú \"cuộc họp dời sang thứ Năm\""
+    },
+    {
+      "input": "thêm vào phần Việc tuần sau: họp với khách hàng, chốt hợp đồng",
+      "output": "thêm checklist gồm họp với khách hàng, chốt hợp đồng vào phần Việc tuần sau"
+    },
+    {
+      "input": "Trong trang Hội họp tuần, phần Đánh giá hiệu suất đội ngũ hãy thêm to-do Chuẩn bị số liệu KPI",
+      "output": "thêm to-do Chuẩn bị số liệu KPI vào phần Đánh giá hiệu suất đội ngũ Trong trang Hội họp tuần"
+    },
+    {
+      "input": "cho mình cái checklist ôn môn Lý gồm đọc lý thuyết, làm bài tập",
+      "output": "thêm checklist ôn môn Lý gồm đọc lý thuyết, làm bài tập"
+    },
+    {
+      "input": "Nhờ bạn thêm heading Kết luận nhé",
+      "output": "thêm heading Kết luận"
+    },
+    {
+      "input": "pls add todo buy sim card",
+      "output": "add todo buy sim card"
+    },
+    {
+      "input": "mình cần thêm môn Hoá nữa",
+      "output": "thêm môn Hoá nữa"
+    },
+    {
+      "input": "thêm đoạn văn họp với khách hàng lúc 3h",
+      "output": "thêm đoạn văn họp với khách hàng lúc 3h"
+    },
+    {
+      "input": "thêm to-do đi chợ",
+      "output": "thêm to-do đi chợ"
+    },
+    {
+      "input": "thêm to-do \"bạn có thể xoá giúp mình\"",
+      "output": "thêm to-do \"bạn có thể xoá giúp mình\""
+    },
+    {
+      "input": "đổi Gọi khách thành Gọi khách với sếp",
+      "output": "đổi Gọi khách thành Gọi khách với sếp"
+    },
+    {
+      "input": "thêm checklist gồm Chuẩn bị bữa trưa mang đi, Thiết kế thiệp cảm ơn",
+      "output": "thêm checklist gồm Chuẩn bị bữa trưa mang đi, Thiết kế thiệp cảm ơn"
+    },
+    {
+      "input": "xoá cái làm đề năm 2023 đi",
+      "output": "xoá làm đề năm 2023"
+    },
+    {
+      "input": "Bạn có thể sửa giúp tôi Thảo luận kế hoạch marketing tuần tới thành Thảo luận kế hoạch marketing quý 4 ở trang Hội họp tuần được không",
+      "output": "sửa Thảo luận kế hoạch marketing tuần tới thành Thảo luận kế hoạch marketing quý 4 ở trang Hội họp tuần"
+    },
+    {
+      "input": "Nhờ bạn thêm vào bảng Tasks dòng Kiểm thử hồi quy với trạng thái Done",
+      "output": "thêm dòng Kiểm thử hồi quy với trạng thái Done vào bảng Tasks"
+    },
+    {
+      "input": "thêm vào bảng Tasks 2 dòng: Kiểm tra bảo mật, Viết hướng dẫn",
+      "output": "thêm 2 dòng vào bảng Tasks: Kiểm tra bảo mật, Viết hướng dẫn"
+    },
+    {
+      "input": "ghi chú dời họp sang thứ Năm",
+      "output": "thêm ghi chú \"dời họp sang thứ Năm\""
+    },
+    {
+      "input": "Nhờ bạn thêm vào bảng Tasks dòng Kiểm thử hồi quy ở trang Thử bảng AI 2",
+      "output": "thêm dòng Kiểm thử hồi quy vào bảng Tasks ở trang Thử bảng AI 2"
+    },
+    {
+      "input": "tick đặt phòng",
+      "output": "tích đặt phòng"
+    },
+    {
+      "input": "tick xong đặt phòng ở trang sub man",
+      "output": "tích xong đặt phòng ở trang sub man"
+    },
+    {
+      "input": "untick đặt phòng",
+      "output": "bỏ tích đặt phòng"
+    },
+    {
+      "input": "bỏ tick đặt phòng",
+      "output": "bỏ tích đặt phòng"
+    },
+    {
+      "input": "tick off đặt phòng",
+      "output": "tích đặt phòng"
+    },
+    {
+      "input": "check off đặt phòng",
+      "output": "tích đặt phòng"
+    },
+    {
+      "input": "ở trang sub man, tick đặt phòng",
+      "output": "ở trang sub man, tích đặt phòng"
+    },
+    {
+      "input": "thêm to-do tick vào ô vào trang Họp tuần",
+      "output": "thêm to-do tick vào ô vào trang Họp tuần"
+    },
+    {
+      "input": "Ở phần Việc tuần sau, bạn thêm giúp to-do Chuẩn bị slide",
+      "output": "thêm to-do Chuẩn bị slide vào phần Việc tuần sau"
+    },
+    {
+      "input": "ở phần Môn Toán, hãy thêm giùm mình to-do Ôn chương 5",
+      "output": "thêm to-do Ôn chương 5 vào phần Môn Toán"
+    },
+    {
+      "input": "them to do lam de 2021 vo mon toan",
+      "output": "them to-do lam de 2021 vào mon toan"
+    },
+    {
+      "input": "ôn chương 3 xong r",
+      "output": "ôn chương 3 xong rồi"
+    },
+    {
+      "input": "Cho tôi xoá dòng Tạo bản ghi kiểm tra với Gửi thông báo cho đội",
+      "output": "xoá dòng Tạo bản ghi kiểm tra và Gửi thông báo cho đội"
+    },
+    {
+      "input": "Cho mình tích ôn chương 3",
+      "output": "tích ôn chương 3"
+    },
+    {
+      "input": "thêm to-do họp nhóm r&d",
+      "output": "thêm to-do họp nhóm r&d"
+    },
+    {
+      "input": "thêm một heading Ghi chú thêm ở cuối trang sub man với",
+      "output": "thêm một heading Ghi chú thêm ở cuối trang sub man"
+    },
+    {
+      "input": "thêm to-do Gọi khách vào trang sub man với",
+      "output": "thêm to-do Gọi khách vào trang sub man"
+    },
+    {
+      "input": "thêm dòng Viết test vào bảng Tasks đi",
+      "output": "thêm dòng Viết test vào bảng Tasks"
+    },
+    {
+      "input": "thêm to-do mua đồ ăn mang đi",
+      "output": "thêm to-do mua đồ ăn mang đi"
+    },
+    {
+      "input": "thêm to-do đi ăn trưa với",
+      "output": "thêm to-do đi ăn trưa với"
+    },
+    {
+      "input": "thêm to-do cập nhật trang chủ đi",
+      "output": "thêm to-do cập nhật trang chủ đi"
+    },
+    {
+      "input": "cho mình tạo trang Kế hoạch học kỳ 2 gồm đặt vé, mua quà",
+      "output": "tạo trang Kế hoạch học kỳ 2 gồm đặt vé, mua quà"
+    },
+    {
+      "input": "cho mình ghi thêm việc gọi cho khách hàng vào trang Hội họp tuần",
+      "output": "ghi thêm việc gọi cho khách hàng vào trang Hội họp tuần"
+    },
+    {
+      "input": "cho mình thêm nộp báo cáo tuần vào phần Môn Toán trong trang Ôn thi cuối kỳ",
+      "output": "thêm nộp báo cáo tuần vào phần Môn Toán trong trang Ôn thi cuối kỳ"
+    },
+    {
+      "input": "cho mình một trang mới tên Nhật ký",
+      "output": "tạo trang Nhật ký"
+    },
+    {
+      "input": "cho tôi tạo trang Họp nhóm",
+      "output": "tạo trang Họp nhóm"
+    },
+    {
+      "input": "cho minh tao trang Hop nhom",
+      "output": "tao trang Hop nhom"
+    },
+    {
+      "input": "cho mình xem trang Hội họp tuần",
+      "output": "cho mình xem trang Hội họp tuần"
+    },
+    {
+      "input": "cho mình biết trang sub man nói về gì",
+      "output": "cho mình biết trang sub man nói về gì"
+    },
+    {
+      "input": "lập trang Dự án mới gồm có gọi khách, in hợp đồng và đặt vé",
+      "output": "tạo trang Dự án mới gồm gọi khách, in hợp đồng và đặt vé"
+    },
+    {
+      "input": "cho mình lập trang Dự án mới gồm có gọi khách, in hợp đồng và đặt vé",
+      "output": "tạo trang Dự án mới gồm gọi khách, in hợp đồng và đặt vé"
+    },
+    {
+      "input": "lap trang Du an moi gom co goi khach va dat ve",
+      "output": "tạo trang Du an moi gom goi khach va dat ve"
+    },
+    {
+      "input": "làm giúp mình một trang Nhật ký",
+      "output": "tạo trang Nhật ký"
+    },
+    {
+      "input": "bạn ơi, nhờ bạn tạo trang Nhật ký",
+      "output": "tạo trang Nhật ký"
+    },
+    {
+      "input": "tạo trang Tiệc cuối năm gồm in hợp đồng, đặt vé và ôn lại từ vựng với",
+      "output": "tạo trang Tiệc cuối năm gồm in hợp đồng, đặt vé và ôn lại từ vựng"
+    },
+    {
+      "input": "thêm checklist gồm in tài liệu và gọi khách với",
+      "output": "thêm checklist gồm in tài liệu và gọi khách"
+    },
+    {
+      "input": "tạo trang Ăn trưa gồm mua đồ ăn mang đi",
+      "output": "tạo trang Ăn trưa gồm mua đồ ăn mang đi"
+    },
+    {
+      "input": "thêm việc viết thiệp cảm ơn",
+      "output": "thêm việc viết thiệp cảm ơn"
+    },
+    {
+      "input": "mình muốn thêm heading Kết luận vào trang sub man được không",
+      "output": "thêm heading Kết luận vào trang sub man"
+    },
+    {
+      "input": "phiền bạn sửa Gọi khách thành Gọi khách hàng giùm",
+      "output": "sửa Gọi khách thành Gọi khách hàng"
+    },
+    {
+      "input": "tạo giúp tôi thêm 1 heading Hôm nay ăn gì vào trang Họp tuần",
+      "output": "thêm 1 heading Hôm nay ăn gì vào trang Họp tuần"
+    },
+    {
+      "input": "tạo cho mình thêm to-do Gọi khách vào trang Họp tuần",
+      "output": "thêm to-do Gọi khách vào trang Họp tuần"
+    },
+    {
+      "input": "tạo thêm 1 trang Họp tuần",
+      "output": "tạo thêm 1 trang Họp tuần"
+    }
+  ]
+}

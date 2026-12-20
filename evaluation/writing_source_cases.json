@@ -1,0 +1,293 @@
+{
+  "_note": "Kế hoạch sửa tính năng viết (V2): đoạn chữ khi không có \":\" / ngoặc kép / bôi đen. Chung: ai-taskmanly/evaluation/writing_source_cases.json và be .../ai-writing-inline-text.cases.json.",
+  "cases": [
+    {
+      "input": "dịch sang tiếng anh chúc mọi người cuối tuần vui vẻ",
+      "text": "chúc mọi người cuối tuần vui vẻ"
+    },
+    {
+      "input": "dịch câu này sang tiếng Anh cảm ơn anh đã giúp đỡ",
+      "text": "cảm ơn anh đã giúp đỡ"
+    },
+    {
+      "input": "dịch cảm ơn anh rất nhiều sang tiếng Anh",
+      "text": "cảm ơn anh rất nhiều"
+    },
+    {
+      "input": "dich sang tieng anh xin chao moi nguoi",
+      "text": "xin chao moi nguoi"
+    },
+    {
+      "input": "dịch sang tiếng anh chúc mọi người cuối tuần vui vẻ nhé",
+      "text": "chúc mọi người cuối tuần vui vẻ"
+    },
+    {
+      "input": "Bạn có thể dịch giúp tôi đoạn này sang tiếng Nhật được không",
+      "text": null
+    },
+    {
+      "input": "dịch đoạn này sang tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "viết lại cho hay hơn",
+      "text": null
+    },
+    {
+      "input": "mở rộng thêm ý",
+      "text": null
+    },
+    {
+      "input": "translate to English",
+      "text": null
+    },
+    {
+      "input": "English please",
+      "text": null
+    },
+    {
+      "input": "tóm tắt giúp mình hôm nay nhóm đã hoàn thành kiểm thử đăng nhập và sửa ba lỗi giao diện",
+      "text": "hôm nay nhóm đã hoàn thành kiểm thử đăng nhập và sửa ba lỗi giao diện"
+    },
+    {
+      "input": "tóm tắt Dự án chậm một tuần vì thiếu người",
+      "text": "Dự án chậm một tuần vì thiếu người"
+    },
+    {
+      "input": "tóm tắt khách hàng rất vui",
+      "text": "khách hàng rất vui"
+    },
+    {
+      "input": "tóm tắt hôm nay nha",
+      "text": null
+    },
+    {
+      "input": "tóm tắt giúp mình nhóm mình cần thêm hai người để kịp tiến độ",
+      "text": "nhóm mình cần thêm hai người để kịp tiến độ"
+    },
+    {
+      "input": "sửa lỗi chính tả Khách hàng rất hài lòng với bản demo",
+      "text": "Khách hàng rất hài lòng với bản demo"
+    },
+    {
+      "input": "viết ngắn lại nhóm mình cần thêm hai người để kịp tiến độ",
+      "text": "nhóm mình cần thêm hai người để kịp tiến độ"
+    },
+    {
+      "input": "viết dài hơn câu Khách hàng rất hài lòng với bản demo",
+      "text": "Khách hàng rất hài lòng với bản demo"
+    },
+    {
+      "input": "bạn dịch câu Khách hàng rất hài lòng với bản demo sang tiếng Anh",
+      "text": "Khách hàng rất hài lòng với bản demo"
+    },
+    {
+      "input": "sản phẩm mới bán khá chạy trong tháng đầu tiên, dịch sang tiếng Anh giúp mình",
+      "text": "sản phẩm mới bán khá chạy trong tháng đầu tiên"
+    },
+    {
+      "input": "viết lại cuộc họp sáng nay kết thúc sớm, mọi người về làm việc tiếp cho lịch sự hơn",
+      "text": "cuộc họp sáng nay kết thúc sớm, mọi người về làm việc tiếp"
+    },
+    {
+      "input": "viết lại cho hay hơn câu cuộc họp sáng nay kết thúc sớm, mọi người về làm việc tiếp",
+      "text": "cuộc họp sáng nay kết thúc sớm, mọi người về làm việc tiếp"
+    },
+    {
+      "input": "viết lại Khách hàng rất hài lòng với bản demo cho lịch sự hơn",
+      "text": "Khách hàng rất hài lòng với bản demo"
+    },
+    {
+      "input": "sửa giúp mình câu Dự án chậm một tuần vì thiếu người cho lịch sự hơn",
+      "text": null
+    },
+    {
+      "input": "rút gọn đoạn này",
+      "text": null
+    },
+    {
+      "input": "tóm tắt cho ngắn gọn",
+      "text": null
+    },
+    {
+      "input": "dịch giúp mình nội dung này sang tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "dịch văn bản này sang tiếng Nhật",
+      "text": null
+    },
+    {
+      "input": "dịch đoạn bên dưới sang tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "dịch giùm tôi đoạn dưới đây sang tiếng Pháp",
+      "text": null
+    },
+    {
+      "input": "viết tiếp đoạn văn bên dưới cho mình",
+      "text": null
+    },
+    {
+      "input": "mở rộng ý của đoạn trên",
+      "text": null
+    },
+    {
+      "input": "dịch đoạn trên sang tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "tóm tắt nội dung bên dưới giúp mình",
+      "text": null
+    },
+    {
+      "input": "viết lại đoạn văn phía trên cho mượt hơn",
+      "text": null
+    },
+    {
+      "input": "rút gọn văn bản sau đây giúp mình",
+      "text": null
+    },
+    {
+      "input": "dịch phần còn lại sang tiếng Hàn",
+      "text": null
+    },
+    {
+      "input": "viết tiếp phần còn lại của bài này",
+      "text": null
+    },
+    {
+      "input": "mở rộng nội dung của đoạn đó",
+      "text": null
+    },
+    {
+      "input": "sửa lỗi chính tả trong văn bản này giúp mình",
+      "text": null
+    },
+    {
+      "input": "tóm tắt giúp mình ý chính của bài trên",
+      "text": null
+    },
+    {
+      "input": "dịch câu bên dưới sang tiếng Trung giúp mình",
+      "text": null
+    },
+    {
+      "input": "dịch sang tiếng Anh cảm ơn anh vì buổi họp này đã kết thúc sớm",
+      "text": "cảm ơn anh vì buổi họp này đã kết thúc sớm"
+    },
+    {
+      "input": "dịch hộ mình sang tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "dịch dùm mình ra tiếng Nhật",
+      "text": null
+    },
+    {
+      "input": "dịch cho mình bằng tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "dịch nội dung sang tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "dịch đoạn văn bản ra tiếng Nhật",
+      "text": null
+    },
+    {
+      "input": "dịch đoạn mình chọn sang tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "dịch phần mình bôi đen bằng tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "dịch nội dung mình gửi sang tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "dịch văn bản mình dán ra tiếng Nhật",
+      "text": null
+    },
+    {
+      "input": "dịch đoạn văn đã chọn sang tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "tóm tắt hộ mình một chút",
+      "text": null
+    },
+    {
+      "input": "tóm tắt cho mình ngắn thôi",
+      "text": null
+    },
+    {
+      "input": "tóm tắt nội dung cho mình với",
+      "text": null
+    },
+    {
+      "input": "tóm tắt phần mình bôi đen",
+      "text": null
+    },
+    {
+      "input": "tóm tắt đoạn đang chọn một chút",
+      "text": null
+    },
+    {
+      "input": "viết lại dùm mình cho mình với",
+      "text": null
+    },
+    {
+      "input": "viết lại văn bản mình dán nhé",
+      "text": null
+    },
+    {
+      "input": "rút gọn nội dung mình gửi lại",
+      "text": null
+    },
+    {
+      "input": "rút gọn đoạn văn bản ngắn thôi",
+      "text": null
+    },
+    {
+      "input": "mở rộng phần mình bôi đen thêm",
+      "text": null
+    },
+    {
+      "input": "mở rộng đoạn mình chọn một chút",
+      "text": null
+    },
+    {
+      "input": "viết tiếp văn bản mình dán nha",
+      "text": null
+    },
+    {
+      "input": "viết tiếp nội dung mình gửi được không",
+      "text": null
+    },
+    {
+      "input": "sửa lỗi chính tả phần mình bôi đen",
+      "text": null
+    },
+    {
+      "input": "trau chuốt nội dung mình gửi cho chuyên nghiệp hơn nhé",
+      "text": null
+    },
+    {
+      "input": "tóm tắt Dự án chậm tiến độ một chút",
+      "text": "Dự án chậm tiến độ một chút"
+    },
+    {
+      "input": "mình muốn dịch câu quán phở đầu hẻm đã tăng giá thêm năm nghìn sang tiếng Anh",
+      "text": "quán phở đầu hẻm đã tăng giá thêm năm nghìn"
+    },
+    {
+      "input": "tôi muốn dịch câu quán phở đầu hẻm đã tăng giá sang tiếng Anh",
+      "text": "quán phở đầu hẻm đã tăng giá"
+    }
+  ]
+}

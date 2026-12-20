@@ -1,0 +1,7 @@
+services:
+  ollama:
+    deploy: !reset {}
+    logging: !reset {}
+
+  ai:
+    logging: !reset {}
