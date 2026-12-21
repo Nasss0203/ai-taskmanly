@@ -1,231 +1,206 @@
-# Taskmanly AI Service
+# Taskmanly · Dịch vụ AI (FastAPI)
 
-Taskmanly keeps business authority in NestJS and uses this FastAPI service only
-for AI orchestration. The current foundation supports this new flow:
+Dịch vụ AI nội bộ của Taskmanly: phân loại yêu cầu, viết lại văn bản, tạo trang mới, lập kế hoạch sửa trang, trả lời câu hỏi về trang và tạo embedding. Dịch vụ chỉ nhận request từ backend NestJS, không kết nối cơ sở dữ liệu và không tự thay đổi dữ liệu nghiệp vụ; nó trả về bản nháp có cấu trúc, còn backend kiểm quyền và áp dụng.
 
-```text
-Next.js → NestJS → FastAPI internal API → Ollama → Qwen
+| Kho | Vai trò |
+|---|---|
+| [be-task-management](https://github.com/Nasss0203/be-task-management) | Backend NestJS, gọi dịch vụ này |
+| [fe-task-management](https://github.com/Nasss0203/fe-task-management) | Web người dùng, có khung chat AI |
+| [admin-task](https://github.com/Nasss0203/admin-task) | Web quản trị, theo dõi lượt dùng AI |
+| **ai-taskmanly** (kho này) | Dịch vụ AI |
+
+## Mục lục
+
+1. [Vị trí trong hệ thống](#1-vị-trí-trong-hệ-thống)
+2. [Mô hình AI](#2-mô-hình-ai)
+3. [Kiến trúc mã nguồn](#3-kiến-trúc-mã-nguồn)
+4. [API nội bộ](#4-api-nội-bộ)
+5. [Chạy trên máy](#5-chạy-trên-máy)
+6. [Kiểm thử và đánh giá](#6-kiểm-thử-và-đánh-giá)
+7. [CI/CD và triển khai](#7-cicd-và-triển-khai)
+
+## 1. Vị trí trong hệ thống
+
+```mermaid
+flowchart LR
+    FE[Web người dùng] --> BE[Backend NestJS]
+    BE -- HTTP :8000<br/>X-Internal-Service-Token --> AI[FastAPI<br/>ai-taskmanly]
+    AI --> OL[Ollama<br/>Qwen3]
+    AI -. chỉ tạo nội dung trang .-> GM[Gemini API]
+    GM -. lỗi thì chuyển về .-> OL
 ```
 
-NestJS authenticates users, enforces workspace permissions and domain rules,
-and passes only the content required for an AI operation. FastAPI does not
-connect to the Taskmanly business database or mutate business entities.
+- Backend xác thực người dùng, kiểm quyền với workspace và trang, rồi chỉ gửi phần nội dung cần cho tác vụ.
+- Dịch vụ chạy trên một máy EC2 GPU (g4dn.xlarge, GPU T4) ở tài khoản AWS riêng, cùng container Ollama. Cổng 8000 chỉ mở cho VPC của backend qua VPC Peering.
+- Mọi route `/internal/v1/*` bắt buộc header `X-Internal-Service-Token` trùng `AI_INTERNAL_TOKEN` ở backend.
 
-## Python version
+## 2. Mô hình AI
 
-Use Python 3.11.x. The source requires Python 3.10 or newer, and Python 3.11 is
-compatible with every pinned direct dependency in this repository.
+| Tác vụ | Nhà cung cấp | Mô hình mặc định |
+|---|---|---|
+| Tạo nội dung trang mới | Gemini, lỗi thì chuyển sang Ollama | `gemini-3.5-flash-lite` |
+| Phân loại yêu cầu, viết lại văn bản, kế hoạch sửa trang, hỏi đáp | Ollama | `qwen3:4b` (có thể đặt riêng cho từng tác vụ) |
+| Embedding trang | Ollama | `qwen3-embedding:0.6b` |
 
-Do not reuse or commit an existing `.venv`. The directory is already ignored
-by `.gitignore`.
+- Mỗi tác vụ chọn nhà cung cấp riêng qua biến `<TÁC_VỤ>_LLM_PROVIDER` (`ollama` hoặc `gemini`). Khi một tác vụ dùng Gemini, `app/llm/providers/fallback.py` gọi Gemini trước và tự chuyển sang Ollama khi Gemini lỗi, quá thời gian hoặc không phản hồi. Nếu Gemini trả về đầu ra sai định dạng thì báo lỗi, không chuyển.
+- Đầu ra có cấu trúc: JSON schema lấy từ model Pydantic được truyền cho Ollama (tham số `format`) và Gemini (`responseJsonSchema`), sau đó kiểm lại bằng Pydantic và validator riêng của từng tác vụ.
+- `LLM_PROVIDER=fake` trả kết quả cố định, dùng để thử nhanh khi không có Ollama.
 
-## Create the environment
+## 3. Kiến trúc mã nguồn
 
-Windows PowerShell:
+```text
+app/
+├── main.py                 # tạo app, gắn router, khởi tạo provider theo cấu hình
+├── api/
+│   ├── v1/                 # /api/v1/health (công khai)
+│   ├── internal/v1/        # các route nội bộ, kiểm token
+│   ├── dependencies.py     # xác thực X-Internal-Service-Token
+│   └── request_limits.py   # chặn body quá lớn hoặc lồng quá sâu trước khi đọc JSON
+├── core/                   # cấu hình (pydantic-settings), lỗi, logging
+├── llm/
+│   ├── base.py             # giao diện LLMProvider
+│   ├── factory.py
+│   └── providers/          # ollama, gemini, fallback, fake, ollama_embedding
+├── modules/<tác-vụ>/
+│   ├── router.py           # route FastAPI
+│   ├── schemas/            # request và response Pydantic
+│   ├── services/           # điều phối: dựng prompt, gọi provider, kiểm kết quả
+│   ├── prompts/            # prompt hệ thống
+│   └── validators/         # kiểm tra nghiệp vụ trên đầu ra (nếu có)
+└── shared/                 # loại block, bộ từ vựng tiếng Việt, parse JSON
+evaluation/                 # bộ câu kiểm tra theo tác vụ (jsonl, json)
+scripts/                    # đo chất lượng và tốc độ trên Ollama thật
+training/                   # fine-tune planner trên Colab (xem training/README.md)
+deploy/staging/             # compose, script triển khai trên EC2 GPU, cấu hình IAM/SSM
+```
+
+**Các module:**
+
+| Module | Việc làm |
+|---|---|
+| `intent` | Phân loại câu yêu cầu thành `CREATE_PAGE`, `MODIFY_PAGE`, `WRITING`, `PAGE_QUESTION`, `GENERAL_QUESTION`, `OTHER` hoặc `UNCLEAR`; không gọi các tác vụ khác |
+| `writing` | Viết lại đoạn văn: `IMPROVE`, `SHORTEN`, `EXPAND`, `SUMMARIZE`, `TRANSLATE`, `CONTINUE` |
+| `page_composition` | Tạo bố cục và nội dung cho trang mới dưới dạng danh sách block |
+| `page_intent` | Chuyển yêu cầu sửa trang thành chỉ dẫn có cấu trúc; yêu cầu chỉ đọc không bao giờ sinh thao tác sửa |
+| `modification_planner` | Lập bản nháp các thao tác sửa block trên trang hiện tại |
+| `page_question` | Trả lời câu hỏi dựa trên nội dung trang được gửi kèm |
+| `general_question` | Trả lời câu hỏi chung không gắn với trang |
+| `embedding` | Tạo vector cho nội dung trang để backend tìm trang liên quan |
+
+## 4. API nội bộ
+
+| Phương thức | Đường dẫn | Module |
+|---|---|---|
+| GET | `/api/v1/health` | Kiểm tra sống, không cần token |
+| GET | `/internal/v1/health` | Kiểm tra sống, cần token |
+| POST | `/internal/v1/intent` | `intent` |
+| POST | `/internal/v1/writing` | `writing` |
+| POST | `/internal/v1/page-composition` | `page_composition` |
+| POST | `/internal/v1/page-intent` | `page_intent` |
+| POST | `/internal/v1/modification-planner` | `modification_planner` |
+| POST | `/internal/v1/page-question` | `page_question` |
+| POST | `/internal/v1/general-question` | `general_question` |
+| POST | `/internal/v1/embeddings` | `embedding` |
+
+Đầu vào quá lớn bị từ chối bằng HTTP 422, không bị cắt bớt:
+
+- Văn bản cho `writing`: 1–8000 ký tự, không rỗng. Chỉ dẫn cho các tác vụ trang và phân loại: 1–4000 ký tự.
+- Ngữ cảnh có cấu trúc: tối đa 8000 byte JSON (UTF-8), 12 tầng lồng và 1000 nút. Chỉ dẫn và ngữ cảnh cộng lại: tối đa 10000 byte.
+- Body HTTP: tối đa 65536 byte và 13 tầng JSON, kiểm khi đang đọc luồng, trước khi giải mã JSON.
+
+Các giới hạn này dựa trên cửa sổ ngữ cảnh mặc định 16384 token.
+
+## 5. Chạy trên máy
+
+**Cần có:** Python 3.11 (tối thiểu 3.10), Ollama với mô hình `qwen3:4b`.
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
+copy .env.example .env      # rồi điền giá trị
+python -m uvicorn app.main:app --reload   # http://127.0.0.1:8000
 ```
 
-macOS or Linux:
+Trên macOS hoặc Linux dùng `python3.11 -m venv .venv` và `source .venv/bin/activate`.
 
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements-dev.txt
-```
+`requirements.txt` chỉ gồm thư viện chạy production; `requirements-dev.txt` thêm pytest và Ruff.
 
-`requirements.txt` contains direct production dependencies for every
-`/internal/v1/*` endpoint. `requirements-dev.txt` adds the test runner and
-linter.
+**Biến môi trường chính** (đủ danh sách trong `.env.example` và `app/core/config.py`):
 
-## Configuration
+| Biến | Ý nghĩa |
+|---|---|
+| `APP_ENV` | `development`, `production` hoặc `test` |
+| `AI_INTERNAL_TOKEN` | Token giữa backend và dịch vụ: ít nhất 32 ký tự ASCII in được, ít nhất 12 ký tự khác nhau, không khoảng trắng, không lặp mẫu. Sinh ngẫu nhiên, không tự nghĩ. Chỉ `APP_ENV=test` cho phép bỏ trống |
+| `LLM_PROVIDER` | `ollama` hoặc `fake` |
+| `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | Địa chỉ Ollama và mô hình mặc định |
+| `OLLAMA_*_MODEL` | Mô hình riêng cho từng tác vụ (continue, page composition, planner, intent, writing, embedding) |
+| `OLLAMA_NUM_CTX`, `OLLAMA_MODEL_NUM_GPU` | Cửa sổ ngữ cảnh; số lớp đặt lên GPU cho từng mô hình |
+| `OLLAMA_TIMEOUT_SECONDS`, `OLLAMA_IDLE_TIMEOUT_SECONDS` | Thời gian tối đa cho cả request (phải nhỏ hơn `AI_SERVICE_TIMEOUT_MS` của backend) và thời gian im lặng tối đa khi stream |
+| `PAGE_COMPOSITION_LLM_PROVIDER` và các `*_LLM_PROVIDER` khác | Chọn `ollama` hoặc `gemini` cho từng tác vụ |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Bắt buộc khi có tác vụ dùng Gemini |
 
-Copy the safe keys from `.env.example` into the deployment environment and set
-a real `AI_INTERNAL_TOKEN`. Important settings are:
+Cấu hình sai làm dịch vụ dừng ngay khi khởi động; thông báo lỗi không in token.
 
-- `LLM_PROVIDER=ollama`
-- `OLLAMA_BASE_URL=http://localhost:11434`
-- `OLLAMA_MODEL=qwen3:4b`
-- `OLLAMA_TIMEOUT_SECONDS=240` (whole streamed request; keep it below the
-  backend's `AI_SERVICE_TIMEOUT_MS`)
-- `OLLAMA_IDLE_TIMEOUT_SECONDS=60` (longest silence while streaming)
-- `AI_INTERNAL_TOKEN=<service-to-service secret>`
-
-Both development and production require an explicitly configured token:
-at least 32 printable ASCII characters, at least 12 distinct characters,
-no whitespace, repeated pattern or placeholder text. Generate at least 32
-random bytes and encode as hex or base64url; never use a human-written example.
-Invalid settings fail before providers initialize. Only `APP_ENV=test` permits
-short fixture secrets or an omitted token. Validation errors redact the token.
-For a deterministic local smoke test without Ollama, set `LLM_PROVIDER=fake`.
-
-## Ollama on a 4 GB GPU
-
-The planner model (`qwen3:4b-instruct`) is only fast and steady when it sits
-wholly on the GPU. Split between the GPU and system RAM it took ~31 s per
-draft, and when the machine ran short of RAM Ollama failed to load models
-(`Load failed`, `bad_alloc` in its `server.log`), which reached users as 502/503.
-
-1. **Ollama itself** (Windows user variables, read only when Ollama starts):
-
-   ```powershell
-   [Environment]::SetEnvironmentVariable("OLLAMA_FLASH_ATTENTION", "1", "User")
-   [Environment]::SetEnvironmentVariable("OLLAMA_KV_CACHE_TYPE", "q8_0", "User")
-   ```
-
-   Quit Ollama from the tray and start it again. Check with
-   `grep -E 'msg="server config"' "$LOCALAPPDATA/Ollama/server.log" | tail -1`:
-   it must show `OLLAMA_FLASH_ATTENTION:true` and `OLLAMA_KV_CACHE_TYPE:q8_0`.
-   This halves the context cache, so the 4B model fits in the GPU.
-
-2. **This service** (`.env`): one GPU placement per model, for every job that
-   calls it, wins over `OLLAMA_NUM_GPU` and the planner's own setting:
-
-   ```
-   OLLAMA_MODEL_NUM_GPU={"qwen3:1.7b": 0, "qwen3:4b-instruct": 99}
-   ```
-
-   Restart the service after changing `.env`.
-
-Measured with `python -m scripts.benchmark_ollama_stability --rounds 3`
-(2026-10-31, RTX 3050 Ti 4 GB): planner 31.4 s -> 4.3 s (p95 40.0 -> 5.1 s),
-writing continue 4.2 -> 0.5 s, intent 0.7 -> 3.9 s (now on the CPU); no load
-failure and no model reload during the run.
-
-## Run the API
-
-```bash
-python -m uvicorn app.main:app --reload
-```
-
-The legacy public liveness endpoint is:
-
-```text
-GET http://127.0.0.1:8000/api/v1/health
-```
-
-It does not initialize or check the legacy Qwen model.
-
-## Run with Docker
-
-The image holds only `app/` and the packages in `requirements.txt`, runs as a
-non-root user on port 8000 and checks `GET /api/v1/health`.
+**Chạy bằng Docker:**
 
 ```bash
 docker build -t ai-taskmanly:local .
 docker run --rm -p 8000:8000 --env-file .env ai-taskmanly:local
 ```
 
-`APP_ENV` defaults to `production` in the image. Set `AI_INTERNAL_TOKEN` (the
-same value as NestJS) and `OLLAMA_BASE_URL`; set `GEMINI_API_KEY` when a task
-uses the `gemini` provider. Without a valid token the container stops at
-startup.
+Image chỉ chứa `app/` và `requirements.txt`, chạy bằng user không phải root ở cổng 8000, `APP_ENV` mặc định là `production`.
 
-## Deploy to staging
+**Ollama trên GPU 4 GB:** mô hình planner chỉ chạy nhanh khi nằm trọn trên GPU. Bật `OLLAMA_FLASH_ATTENTION=1` và `OLLAMA_KV_CACHE_TYPE=q8_0` cho Ollama, và đặt riêng từng mô hình trong `.env`, ví dụ `OLLAMA_MODEL_NUM_GPU={"qwen3:1.7b": 0, "qwen3:4b-instruct": 99}`. Đo ngày 31/10/2026 trên RTX 3050 Ti 4 GB bằng `python -m scripts.benchmark_ollama_stability --rounds 3`: planner giảm từ 31,4 s xuống 4,3 s.
 
-`deploy/staging/` runs this image next to Ollama on one GPU EC2 instance in
-the AI AWS account. NestJS calls it over HTTP on port 8000, allowed only from
-the backend's VPC through VPC Peering (`deploy/staging/aws/security-group.md`).
-
-On the instance, `/opt/taskmanly-ai-staging/ai-staging.sh`:
-
-- `deploy <commit-sha>` pulls `ai-taskmanly:<commit-sha>` from ECR, takes
-  `compose.yml` and `required-env.txt` from that image, writes every
-  parameter under `/taskmanly-ai/staging` to `ai.env` (mode 600), starts both
-  containers, checks both health endpoints, pulls the models and loads every
-  chat model onto the GPU with the app's `OLLAMA_NUM_CTX`, so the first Ask
-  does not wait for a model to load.
-- `pull-models` pulls every `OLLAMA_*MODEL` named in `ai.env`.
-- `load-models` loads the chat models again, for example after the instance
-  was stopped and started.
-- `status` shows the containers, the loaded models and the health result.
-
-A push to `develop` deploys on its own once the repository variables
-`STAGING_PUSH_ENABLED` and `STAGING_DEPLOY_ENABLED` are `true`: after `test`
-and `docker` pass, `push-image` pushes `ai-taskmanly:<sha>` through GitHub
-OIDC, and `deploy-staging` sends the `TaskmanlyAiStagingDeploy` SSM document,
-which runs `/usr/local/sbin/taskmanly-ai-staging deploy <sha>` on the
-instance. Only the newest commit of `develop` is deployed. The IAM and SSM
-files are in `deploy/staging/aws/`. A stopped instance makes the deploy job
-fail; CI never starts it.
-
-`deploy/staging/compose.local.yml` drops the GPU and CloudWatch settings to
-try the same stack on a machine without them. Test the scripts with
-`bash deploy/staging/tests/run.sh` (Linux; it uses fake `docker`, `aws`,
-`curl` and `git`). CI runs it in the `test` job.
-
-## Internal API
-
-NestJS calls internal routes with:
-
-```text
-X-Internal-Service-Token: <AI_INTERNAL_TOKEN>
-```
-
-Implemented internal routes:
-
-```text
-GET  /internal/v1/health
-POST /internal/v1/writing
-POST /internal/v1/page-composition
-POST /internal/v1/modification-planner
-POST /internal/v1/page-intent
-POST /internal/v1/intent
-```
-
-Writing accepts an explicit action (`IMPROVE`, `SHORTEN`, `EXPAND`,
-`SUMMARIZE`, `TRANSLATE`, or `CONTINUE`) and text. `TRANSLATE` also requires
-`language` (`targetLanguage` remains accepted as an input alias). The response
-contains `result`. The internal provider is selected from configuration and the
-default development path calls Ollama over HTTP.
-
-AI inputs are rejected with HTTP 422 rather than truncated:
-
-- Writing text: 1–8000 characters, nonblank.
-- Composition, Planner, Page Intent and M0 Intent instructions: 1–4000 characters, nonblank.
-- M0 optional `selectedText`: 1–8000 characters, nonblank when supplied;
-  optional caller `currentPageId`: 1–128 characters, nonblank when supplied.
-- Structured context: at most 8000 bytes of compact UTF-8 JSON, 12 container
-  levels and 1000 value/container nodes (keys also count toward byte size).
-- Combined instruction/context input: at most 10000 bytes of compact UTF-8
-  JSON, including field names/wrappers; Writing and Page Intent apply this ceiling
-  to their text/instruction JSON string. M0 Intent checks the whole input object.
-  Unicode and escaped text can reach
-  the byte ceiling before the character ceiling.
-- The five AI HTTP endpoints accept at most 65536 body bytes and 13 JSON
-  container levels, enforced on streamed bodies before JSON decoding.
-
-These resource ceilings are based on the default 16384-token context window
-and existing generation budgets. They do not replace model-specific token
-accounting, particularly for smaller custom context windows or repair calls.
-Composition's optional context and existing JSON field/response names are
-preserved. Send only the context required for the operation; oversized input
-must be reduced by the caller without silently changing an editing instruction.
-
-Page Intent only emits editing instructions backed by the original request.
-Read/view/search requests cannot acquire an editing action from model output;
-uncertain language requires clarification. FastAPI creates structured drafts
-only. NestJS remains responsible for Page resolution, permissions and execution.
-
-M0 Intent classifies a natural-language request into `CREATE_PAGE`,
-`MODIFY_PAGE`, `WRITING`, `OTHER` or `UNCLEAR`. It accepts `instruction`,
-optional `selectedText` and optional caller `currentPageId`. It returns the
-existing `result`/`provider`/`model` envelope; `result` contains `intent`,
-`writingAction`, `language` and code-owned `needsClarification`.
-Classification never calls Writing, Page Composition, Page Intent or Planner.
-The model receives only a boolean current-Page indicator, never the caller ID.
-See [M0 Intent contract and verification](M0_INTENT_ROUTER.md) before integration.
-
-## Run the tests
+## 6. Kiểm thử và đánh giá
 
 ```bash
-python -m pytest
+python -m training.prepare_dataset   # sinh dữ liệu mà một số test cần, CI cũng chạy bước này
+python -m pytest                     # unit test, dùng provider giả và HTTP mock
+ruff check .                         # lint
+pip-audit -r requirements.txt -r requirements-dev.txt --no-deps --disable-pip
 ```
 
-The tests inject fake providers or use mocked HTTP. They do not call Ollama,
-load model weights, download a model, or require a GPU.
+Test không gọi Ollama, không tải mô hình và không cần GPU.
+
+Đánh giá chất lượng trên mô hình thật dùng các script trong `scripts/` với bộ câu trong `evaluation/`, ví dụ:
+
+```bash
+python -m scripts.evaluate_intent
+python -m scripts.evaluate_generation --capability planner --repeat 3
+python -m scripts.evaluate_simulated_users
+python -m scripts.evaluate_natural_vi
+```
+
+Bộ câu gồm câu của người dùng giả lập (có tập holdout riêng), câu tiếng Anh, câu hỏi về trang và câu đo độ tự nhiên của tiếng Việt.
+
+## 7. CI/CD và triển khai
+
+Workflow `.github/workflows/ci.yml`:
+
+| Job | Chạy khi | Việc làm |
+|---|---|---|
+| Lint & Test | Push lên `main`, `develop`, `feat/**`, tag `v*.*.*` và pull request | Ruff, `pip-audit`, pytest trên Python 3.10 và 3.11 (độ phủ ở 3.11), test script triển khai |
+| SonarQube Cloud analysis | Push nhánh và pull request | Gửi độ phủ lên SonarQube Cloud |
+| Build Docker image | Sau khi test xanh | Build image runtime |
+| Push image to ECR | Tag `vX.Y.Z` | Đẩy `ai-taskmanly:<sha>` lên ECR qua GitHub OIDC |
+| Deploy to staging | Sau khi đẩy image | Gửi SSM document `TaskmanlyAiStagingDeploy` để máy GPU chạy bản mới |
+
+Hai job cuối chỉ chạy khi biến repository `STAGING_PUSH_ENABLED` và `STAGING_DEPLOY_ENABLED` là `true`. Máy GPU đang tắt thì job triển khai báo lỗi; CI không tự bật máy.
+
+**Phát hành một phiên bản:**
+
+```bash
+git tag vX.Y.Z origin/main
+git push origin vX.Y.Z
+```
+
+Trên máy GPU, `/opt/taskmanly-ai-staging/ai-staging.sh` có các lệnh:
+
+- `deploy <commit-sha>`: kéo image từ ECR, ghi tham số trong Parameter Store (`/taskmanly-ai/staging`) ra `ai.env` (quyền 600), chạy hai container, kiểm health, tải và nạp sẵn mô hình lên GPU để lượt hỏi đầu không phải chờ.
+- `pull-models`, `load-models`: tải hoặc nạp lại mô hình, ví dụ sau khi bật lại máy.
+- `status`: xem container, mô hình đang nạp và kết quả health.
+
+`deploy/staging/compose.local.yml` bỏ phần GPU và CloudWatch để chạy thử cùng bộ container trên máy thường. Test script triển khai: `bash deploy/staging/tests/run.sh` (Linux, dùng lệnh `docker`, `aws`, `curl`, `git` giả).
