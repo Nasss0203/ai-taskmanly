@@ -11,6 +11,10 @@ from tests.fakes.fake_async_llm_provider import FakeLLMProvider
 QUESTIONS = {
     'createPage': ['Làm sao để tạo trang mới?', 'cách thêm to-do vào trang?', 'How do I create a page?'],
     'createDatabase': ['Làm sao tạo database?', 'thêm cột vào bảng thế nào?', 'How to create a table on a page'],
+    'changePassword': [
+        'Làm sao đổi mật khẩu?', 'cách đổi mật khẩu tài khoản', 'Quên mật khẩu thì làm sao?', 'Đặt lại mật khẩu qua email thế nào?',
+        'Tôi có thể đổi mật khẩu không?', 'đổi mk ở đâu', 'How do I change my password?', 'How can I reset my password in Taskmanly?',
+    ],
     'inviteWorkspace': ['làm sao để mời người khác vào workspace?', 'Cách mời thành viên', 'How do I invite people?'],
     'teamspace': ['Làm sao tạo teamspace?', 'Mời thành viên vào teamspace thế nào?', 'How can I create a teamspace?'],
     'sharePage': ['Làm sao chia sẻ trang cho người khác?', 'Tôi có thể chia sẻ page không?', 'how do I share a page?'],
@@ -37,7 +41,9 @@ NOT_GUIDE = [
     'thêm to-do hỏi sếp xuất Excel được không', 'thêm to-do "chia sẻ trang thế nào?" vào trang A',
     'trang Hội họp tuần còn việc nào chưa xong?', 'tóm tắt trang Khoá học', 'trang này nói gì về template?',
     'Làm sao tạo bảng trong PostgreSQL?', 'Cách lọc dữ liệu trong Excel', 'How do I create a page in WordPress?',
-    'Làm sao xuất bảng ra PDF?', 'Làm sao đăng nhập lại?', 'Làm sao đổi mật khẩu?', 'Làm sao xoá teamspace?',
+    'Làm sao xuất bảng ra PDF?', 'Làm sao đăng nhập lại?', 'Làm sao xoá teamspace?',
+    'Làm sao đổi mật khẩu wifi?', 'Cách đổi mật khẩu Gmail', 'Làm sao đặt mật khẩu cho trang?', 'Quên mật khẩu Zalo thì làm sao?',
+    'How do I change my wifi password?', 'How do I reset my Facebook password?', 'thêm to-do đổi mật khẩu vào trang A',
     'Làm sao xoá thành viên khỏi workspace?', 'Làm sao xoá database?', 'Taskmanly có gọi video không?',
     'So sánh AWS EC2 và Lambda', 'NestJS là gì?', 'Làm sao học tiếng Anh hiệu quả?', 'template là gì?',
     'Cách nói chuyện với mọi người', 'khoá học nào tốt?',
