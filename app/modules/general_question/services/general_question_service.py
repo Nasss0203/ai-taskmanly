@@ -36,7 +36,8 @@ class GeneralQuestionService:
         if topic is not None:
             return self._rules_answer(guide_answer(topic, is_english(request.question)))
         started_at = perf_counter()
-        system_prompt, user_prompt = build_general_question_prompt(request.question, request.now)
+        system_prompt, user_prompt = build_general_question_prompt(
+            request.question, request.now, request.history)
         for attempt in range(2):
             generation = await self.llm_provider.generate(
                 system_prompt=system_prompt, user_prompt=user_prompt, max_new_tokens=MAX_NEW_TOKENS,

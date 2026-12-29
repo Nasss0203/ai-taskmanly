@@ -19,10 +19,12 @@ class IntentRequest(BaseModel):
     selectedText: WritingText | None = None
     currentPageId: CurrentPageId | None = None
     pageTitles: PageTitles = Field(default_factory=list)
+    afterAnswer: bool = False
+    afterPageAnswer: bool = False
 
     @model_validator(mode='after')
     def validate_budget(self) -> 'IntentRequest':
-        validate_input_budget(self.model_dump(exclude_none=True))
+        validate_input_budget(self.model_dump(exclude_none=True, exclude={'afterAnswer', 'afterPageAnswer'}))
         return self
 
 

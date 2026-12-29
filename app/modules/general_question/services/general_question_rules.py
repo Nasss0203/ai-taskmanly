@@ -79,3 +79,17 @@ def now_answer(question: str, now: datetime) -> str:
 
 def live_data_answer(question: str) -> str:
     return LIVE_DATA_ANSWER_EN if is_english(question) else LIVE_DATA_ANSWER_VI
+
+
+ASKS_ABOUT_APP = re.compile(
+    r'\b(?:taskmanly|ung dung nay|app nay|phan mem nay|web nay|this (?:app|tool|site)|hoi ai|ask ai|'
+    r'trang|pages?|workspaces?|teamspaces?|sidebar|thanh ben|blocks?|to-?dos?|bang|cot|database|template|mau|'
+    r'tai khoan|account|mat khau|password|dang nhap|dang xuat|sign ?(?:in|out)|log ?(?:in|out)|avatar|anh dai dien|'
+    r'anh bia|cover|thong bao|notifications?|thanh vien|members?|chia se|share|binh luan|comments?|export|import|'
+    r'giao dien|dark mode|cai dat|settings?|thung rac|trash|nang cap|upgrade|goi (?:pro|free|plus|business)|'
+    r'nut|menu|phim tat|shortcuts?|yeu thich|favou?rites?|khoa|xuat ban|publish|slack|google calendar)\b'
+)
+
+
+def asks_about_app(question: str) -> bool:
+    return ASKS_ABOUT_APP.search(fold(question)) is not None

@@ -346,3 +346,14 @@ def test_numbered_list_is_not_read_as_wrong_numbers() -> None:
     args = {"page_text": page, "title": "Họp", "question": "cần làm gì?", "numbers": set()}
     assert answer_problem("FREE", "1. Gửi báo cáo cho Nam\n2. Họp với khách", **args) is None
     assert answer_problem("FREE", "1. Gửi báo cáo cho Nam lúc 9 giờ", **args) == "wrong_number"
+
+
+@pytest.mark.parametrize(("checked", "expected"), [
+    (False, 'Trang "Ngành marketing" có 0/1 việc đã xong.'),
+    (True, 'Trang "Ngành marketing" có 1/1 việc đã xong:\n- Gọi khách'),
+])
+@pytest.mark.parametrize("question", ["trang Ngành marketing các công việc nào đã làm rồi", "việc nào làm rồi"])
+def test_already_done_question_counts_ticked_todos(question: str, checked: bool, expected: str) -> None:
+    context = make_context([block("t1", "TODO", "Gọi khách", checked=checked)], title="Ngành marketing", databases=False)
+    request = PageQuestionRequest(question=question, questionKind="TODO_STATUS", context=context)
+    assert asyncio.run(PageQuestionService(FakeLLMProvider([])).process(request)).answer == expected

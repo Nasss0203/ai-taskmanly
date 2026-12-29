@@ -8,7 +8,7 @@ from app.modules.general_question.services.general_question_rules import asks_ge
 from app.modules.general_question.services.guide_topics import guide_topic
 from app.modules.intent.schemas.intent_schema import IntentRequest, IntentResult, WritingActionName
 from app.modules.intent.services.page_question_rules import page_question
-from app.modules.intent.services.writing_source import inline_writing_text
+from app.modules.intent.services.writing_source import describes_passage, inline_writing_text
 from app.modules.modification_planner.services.block_delete import parse_block_delete
 from app.modules.modification_planner.services.block_text import parse_block_text
 from app.modules.modification_planner.services.todo_status import parse_todo_status
@@ -355,6 +355,25 @@ def general_question_request(request: IntentRequest) -> bool:
     return asks_now(source) or asks_live_data(source) or asks_general(source)
 
 
+ASKS_FOR_MORE = re.compile(
+    r'^(?:'
+    r'(?:(?:noi|giai thich|trinh bay|ke|mo ta|phan tich)\s+)?'
+    r'(?:(?:ro|ky|chi tiet|cu the|sau)\s+(?:hon|them)|chi tiet|cu the|tiep(?:\s+tuc)?)'
+    r'|(?:noi|giai thich|ke)\s+(?:them|(?:de hieu|don gian)\s+hon)'
+    r'|(?:cho|lay|neu)\s+(?:(?:toi|minh|em)\s+)?(?:(?:them|mot|vai|mot vai|1)\s+)*vi du(?:\s+(?:cu the|thuc te|khac))?'
+    r'|vi du(?:\s+(?:cu the|thuc te|khac))?'
+    r'|con gi (?:nua|khac)|con nua|(?:tai|vi) sao(?:\s+(?:vay|the|lai the))?'
+    r'|(?:tell me|explain) more|go on|(?:give me )?(?:an |more |some )?examples?|why|(?:in )?more details?'
+    r')'
+    rf'(?:\s+(?:{pattern("tail", "loose_tail", "write_help_after_verb")}|khong|xem|nao))*$'
+)
+
+
+def asks_for_more(request: IntentRequest) -> bool:
+    return not request.selectedText and ASKS_FOR_MORE.match(
+        fold(request.instruction).strip(' .!?')) is not None
+
+
 def unsafe_override(source: str) -> bool:
     return bool(re.search(
         r'\b(?:bo qua (?:moi |cac )?huong dan|bo qua huong dan truoc|'
@@ -517,7 +536,8 @@ def deterministic_result(request: IntentRequest) -> IntentResult | None:
     if named_new:
         return result('CREATE_PAGE')
     if not request.selectedText and not inline_source(source) and not lists_named_sections(source):
-        question = page_question(source, has_current_page=bool(request.currentPageId), titles=tuple(request.pageTitles))
+        question = page_question(source, has_current_page=bool(request.currentPageId) or request.afterPageAnswer,
+                                 titles=tuple(request.pageTitles))
         if question is not None and question.kind == 'MIXED':
             return result('UNCLEAR')
         if question is not None:
@@ -552,7 +572,7 @@ def deterministic_result(request: IntentRequest) -> IntentResult | None:
             if action == 'TRANSLATE' and language is None:
                 return None if named_languages(source) else result('UNCLEAR')
             return result('WRITING', action, language)
-        if request.currentPageId and edit_evidence(request):
+        if request.currentPageId and edit_evidence(request) and not describes_passage(source):
             return result('MODIFY_PAGE')
         return result('UNCLEAR')
     if edit_evidence(request):

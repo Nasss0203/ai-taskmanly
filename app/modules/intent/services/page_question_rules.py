@@ -38,6 +38,7 @@ ENGLISH_NAME = re.compile(r"(?:\b(?:in|on|of)\s+(?:the\s+)?|\bthe\s+)(?P<name>.+
 TODO_WORDS = re.compile(
     r"\b(?:chua xong|chua lam|chua hoan thanh|chua tich|da xong|da lam xong|da hoan thanh|da tich|"
     r"con (?:lai )?(?:gi|nhung gi|viec gi|viec nao|muc nao|to-?do nao|bao nhieu)|con viec|"
+    r"(?:cong viec|viec|muc|to-?do)(?: nao| gi)? (?:(?:da|duoc|da duoc) lam|lam roi|lam xong)|"
     r"unfinished|not done|not finished|left to do|still open|done yet|completed)\b"
 )
 TODO_ASKED_WORDS = re.compile(
