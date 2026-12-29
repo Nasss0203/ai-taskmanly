@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.exceptions import WritingNotDoneError
+from app.llm.base import LLMGenerationResult
 from app.main import app
 from app.modules.intent.schemas.intent_schema import IntentRequest
 from app.modules.intent.services.intent_rules import deterministic_result
@@ -323,3 +324,25 @@ def test_http_route_requires_token_and_answers(monkeypatch):
         bad = client.post("/internal/v1/page-question", json={**payload, "questionKind": "DELETE"},
                           headers={"X-Internal-Service-Token": TEST_TOKEN})
         assert bad.status_code == 422
+
+
+def test_truncated_page_answer_keeps_complete_sentences_and_says_so() -> None:
+    context = make_context([block("b1", "TEXT", "Hạn nộp là thứ sáu. Người nộp là Nam.")], databases=False)
+    provider = FakeLLMProvider([LLMGenerationResult("Hạn nộp là thứ sáu. Người nộp", truncated=True)])
+    response = ask("FREE", "hạn nộp là khi nào?", context, provider)
+    assert response.answer == "Hạn nộp là thứ sáu.\n\n(Câu trả lời đã được rút gọn.)"
+    assert len(provider.calls) == 1
+
+
+def test_truncated_page_answer_is_still_checked() -> None:
+    context = make_context([block("b1", "TEXT", "Hạn nộp là thứ sáu.")], databases=False)
+    provider = FakeLLMProvider([LLMGenerationResult("Hạn nộp là ngày 99. Người nộp", truncated=True)] * 2)
+    with pytest.raises(WritingNotDoneError):
+        ask("FREE", "hạn nộp là khi nào?", context, provider)
+
+
+def test_numbered_list_is_not_read_as_wrong_numbers() -> None:
+    page = "Gửi báo cáo cho Nam\nHọp với khách"
+    args = {"page_text": page, "title": "Họp", "question": "cần làm gì?", "numbers": set()}
+    assert answer_problem("FREE", "1. Gửi báo cáo cho Nam\n2. Họp với khách", **args) is None
+    assert answer_problem("FREE", "1. Gửi báo cáo cho Nam lúc 9 giờ", **args) == "wrong_number"

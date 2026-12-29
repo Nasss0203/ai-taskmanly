@@ -131,7 +131,7 @@ class GeminiProvider:
             usage.prompt_tokens if usage else "-", usage.completion_tokens if usage else "-",
             thoughts if thoughts is not None else "-", finish_reason, attempt,
         )
-        return LLMGenerationResult(text=text, usage=usage)
+        return LLMGenerationResult(text=text, usage=usage, truncated=finish_reason == "MAX_TOKENS")
 
     def _retry_wait(self, limited: _RateLimited, attempt: int) -> float | None:
         if self.retry_on_rate_limit:

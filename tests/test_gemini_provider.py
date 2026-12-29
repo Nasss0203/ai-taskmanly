@@ -109,7 +109,12 @@ def test_text_parts_are_joined_and_thoughts_skipped() -> None:
 
 def test_text_cut_by_the_token_limit_is_still_returned() -> None:
     body = {"candidates": [{"content": {"parts": [{"text": "dở dang"}]}, "finishReason": "MAX_TOKENS"}]}
-    assert run(lambda request: httpx.Response(200, json=body)).text == "dở dang"
+    result = run(lambda request: httpx.Response(200, json=body))
+    assert (result.text, result.truncated) == ("dở dang", True)
+
+
+def test_finished_text_is_not_marked_as_cut() -> None:
+    assert run(lambda request: httpx.Response(200, json=OK_BODY)).truncated is False
 
 
 @pytest.mark.parametrize(("headers", "body", "wait"), [

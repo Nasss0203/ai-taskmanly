@@ -8,6 +8,7 @@ from app.modules.intent.prompts.intent_prompt import build_intent_prompt
 from app.modules.intent.schemas.intent_schema import IntentExtraction, IntentRequest, IntentResponse, IntentResult
 from app.modules.intent.services.intent_rules import (
     PAGE_WORD,
+    asks_guide,
     asks_to_create,
     creation_evidence,
     deterministic_result,
@@ -49,7 +50,7 @@ class IntentService:
         # Kế hoạch sửa lỗi người dùng giả lập (S2): "bạn có thể sửa giúp tôi … được
         # không" is read like "sửa …", as the planner rules read it.
         normalized = normalize_edit_instruction(request.instruction)
-        if normalized != request.instruction:
+        if normalized != request.instruction and not asks_guide(request):
             request = request.model_copy(update={"instruction": normalized})
         deterministic = deterministic_result(request)
         if deterministic is not None:

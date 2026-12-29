@@ -5,11 +5,15 @@ from typing import Any
 
 from app.core.exceptions import InvalidLLMResponseError, WritingNotDoneError
 from app.llm.base import LLMProvider, answered_by
+from app.modules.general_question.services.general_question_rules import is_english
 from app.modules.modification_planner.services.context_window import window_context
 from app.modules.modification_planner.services.sentence_text import text_key
 from app.modules.page_question.facts import database_answer, known_numbers, todo_answer, todo_facts
 from app.modules.page_question.prompt import build_prompt, is_instruction_like, missing_answer, render_page
 from app.modules.page_question.schemas import PageQuestionRequest, PageQuestionResponse
+from app.shared.list_markers import strip_list_marker
+from app.shared.plain_answer import plain_answer
+from app.shared.truncated_answer import complete_part, with_shortened_note
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +54,8 @@ def answer_problem(
     if kind == "SUMMARY" and len(page_text) >= MIN_SUMMARIZED_CHARS and len(text.split()) < MIN_SUMMARY_WORDS:
         return "too_short"
     allowed_numbers = numbers | set(re.findall(r"\d+", question))
-    if any(number not in allowed_numbers for number in re.findall(r"\d+", text)):
+    unnumbered = "\n".join(strip_list_marker(line) for line in text.splitlines())
+    if any(number not in allowed_numbers for number in re.findall(r"\d+", unnumbered)):
         return "wrong_number"
     if kind == "FREE" and text != missing_answer(title):
         known = set(text_key(f"{page_text} {title} {question}").split()) | COMMON_WORDS
@@ -117,7 +122,8 @@ class PageQuestionService:
             generation = await self.llm_provider.generate(
                 system_prompt=system_prompt, user_prompt=user_prompt, max_new_tokens=MAX_NEW_TOKENS,
             )
-            answer = generation.text.strip()
+            raw = plain_answer(generation.text)
+            answer = complete_part(raw) if generation.truncated else raw
             if not answer and attempt == 1:
                 raise InvalidLLMResponseError("Page question answer is empty.")
             problem = answer_problem(
@@ -125,6 +131,8 @@ class PageQuestionService:
                 question=request.question, numbers=numbers,
             )
             if problem is None:
+                if generation.truncated:
+                    answer = with_shortened_note(answer, is_english(request.question))
                 logger.info("page_question_answered kind=%s provider=%s model=%s latency_ms=%.2f attempt=%d",
                             request.questionKind, self.llm_provider.provider_name,
                             self.llm_provider.model_name, (perf_counter() - started_at) * 1000, attempt + 1)

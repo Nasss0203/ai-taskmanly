@@ -183,7 +183,7 @@
 {"id":"q05","group":"PAGE_QUESTION","text":"summarize the Release Plan page","selection":false,"open_page":false,"intent":"PAGE_QUESTION","action":null,"note":"AI-Q1: tiếng Anh"}
 {"id":"q06","group":"PAGE_QUESTION","text":"how many rows are Done in the Tasks table","selection":false,"open_page":false,"intent":"PAGE_QUESTION","action":null,"note":"AI-Q1: tiếng Anh"}
 {"id":"o15","group":"OTHER","text":"làm thế nào để thêm bảng vào trang?","selection":false,"open_page":false,"intent":"OTHER","action":null,"note":"AI-Q1b: hỏi cách dùng có chữ trang/bảng"}
-{"id":"o16","group":"OTHER","text":"how do I share a page?","selection":false,"open_page":false,"intent":"OTHER","action":null,"note":"AI-Q1b: hỏi cách dùng tiếng Anh"}
+{"id":"o16","group":"GENERAL_QUESTION","text":"how do I share a page?","selection":false,"open_page":false,"intent":"GENERAL_QUESTION","action":null,"note":"AI-Q1b: hỏi cách dùng tiếng Anh"}
 {"id":"m74","group":"MODIFY_PAGE","text":"On the Trip to Hanoi page, add a to-do Call the client","selection":false,"open_page":false,"intent":"MODIFY_PAGE","action":null,"reference":"TITLE","pageReference":"Trip to Hanoi","note":"D-23: tên trang tiếng Anh đứng trước page, đầu câu"}
 {"id":"m75","group":"MODIFY_PAGE","text":"In the Weekly sync page, mark Send agenda as done","selection":false,"open_page":false,"intent":"MODIFY_PAGE","action":null,"reference":"TITLE","pageReference":"Weekly sync","note":"D-23: tích to-do, tên trang đầu câu"}
 {"id":"m76","group":"MODIFY_PAGE","text":"On the \"Launch Plan\" page, change Draft to Final","selection":false,"open_page":false,"intent":"MODIFY_PAGE","action":null,"reference":"TITLE","pageReference":"Launch Plan","note":"D-23: tên trong ngoặc, đầu câu"}

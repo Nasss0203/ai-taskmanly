@@ -234,6 +234,7 @@ class OllamaProvider:
         return LLMGenerationResult(
             text=content,
             usage=usage,
+            truncated=done_reason == "length",
         )
 
     async def _stream_chat(

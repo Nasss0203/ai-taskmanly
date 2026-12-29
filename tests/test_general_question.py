@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.core.exceptions import InvalidLLMResponseError
+from app.llm.base import LLMGenerationResult
 from app.main import app
 from app.modules.general_question.schemas.general_question_schema import GeneralQuestionRequest
 from app.modules.general_question.services.general_question_service import GeneralQuestionService
@@ -133,3 +134,47 @@ def test_endpoint_returns_the_answer(client):
                            headers={'X-Internal-Service-Token': 'test-token'})
     assert response.status_code == 200
     assert response.json() == {'answer': 'Xin chào!', 'usedModel': True, 'provider': 'fake', 'model': 'fake-model'}
+
+
+@pytest.mark.parametrize(('question', 'text', 'expected'), [
+    ('React là gì?', 'React là thư viện. Nó giúp', 'React là thư viện.\n\n(Câu trả lời đã được rút gọn.)'),
+    ('What is React?', 'React is a library. It helps', 'React is a library.\n\n(This answer was shortened.)'),
+])
+def test_truncated_answer_drops_the_unfinished_sentence_and_says_so(question, text, expected):
+    provider = FakeLLMProvider([LLMGenerationResult(text, truncated=True)])
+    assert answer(question, provider).answer == expected
+    assert len(provider.calls) == 1
+
+
+def test_truncated_answer_without_a_complete_sentence_is_treated_as_empty():
+    provider = FakeLLMProvider([LLMGenerationResult('React là', truncated=True)] * 2)
+    with pytest.raises(InvalidLLMResponseError):
+        answer('React là gì?', provider)
+    assert len(provider.calls) == 2
+
+
+def test_how_to_question_gets_the_guide_steps_without_the_model():
+    provider = FakeLLMProvider([])
+    response = answer('Tôi xoá nhầm trang thì khôi phục được không?', provider)
+    assert response.answer.startswith('Xoá và khôi phục page\n1. ') and response.answer.count('\n') == 3
+    assert (response.usedModel, response.provider) == (False, 'deterministic')
+    assert provider.calls == []
+
+
+def test_english_how_to_question_gets_english_steps():
+    assert answer('How do I lock a page?').answer.startswith('Lock a page to prevent edits\n1. Open the page')
+
+
+def test_model_answer_has_no_bold_marks():
+    provider = FakeLLMProvider(['- **EC2**: máy ảo.\n- **Lambda**: chạy hàm.'])
+    assert answer('So sánh AWS EC2 và Lambda', provider).answer == '- EC2: máy ảo.\n- Lambda: chạy hàm.'
+
+
+@pytest.mark.parametrize('question', ['thời tiết là gì?', 'Tỉ giá nghĩa là gì?'])
+def test_definition_of_a_live_data_word_goes_to_the_model(question):
+    assert answer(question, FakeLLMProvider(['Một định nghĩa.'])).usedModel is True
+
+
+@pytest.mark.parametrize('question', ['thời tiết hôm nay là gì?', 'giá vàng hôm nay', "What is the weather?"])
+def test_live_data_is_still_refused(question):
+    assert answer(question).usedModel is False
