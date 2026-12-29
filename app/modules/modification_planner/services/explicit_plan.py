@@ -135,7 +135,7 @@ def plan_explicit_content(
     # mean that section: content equal to a block already there is the model's call.
     existing = {
         text_key(block.content["text"]) for block in context.blocks
-        if isinstance(block.content, dict) and isinstance(block.content.get("text"), str)
+        if block.type != "TODO" and isinstance(block.content, dict) and isinstance(block.content.get("text"), str)
     }
     if any(value and text_key(value) in existing for _, value in blocks):
         return None
