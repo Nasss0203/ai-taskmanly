@@ -36,6 +36,13 @@ MIN_WORDS = {"dich": 2, "translate": 2}
 MIN_PASSAGE_WORDS = 8
 SHORT_PASSAGE_WORDS = 4
 
+DESCRIBED_PASSAGE = re.compile(
+    r"^(?:(?:mot|1|cai|a|an)\s+)*(?:(?:doan van|doan|van|van ban|noi dung|bai viet|bai van|bai|cau|email|tin nhan|"
+    r"passage|paragraph|text)\s+)?"
+    r"(?:(?:dai|co|gom|chua|do|khoang|tam|chung|gan|hon|duoi|toi da|it nhat|of|about|around|with)\s+)*"
+    r"\d+(?:\s+\d+)*\s+(?:ky tu|tu|chu|cau|dong|trang|characters?|words?|sentences?|lines?|pages?)$"
+)
+
 
 def _fold(word: str) -> str:
     text = unicodedata.normalize("NFD", word).casefold().replace("đ", "d")
@@ -118,6 +125,8 @@ def _content_words(folded: list[str], start: int, end: int) -> int:
 def _passage(words: list[str], folded: list[str], start: int, end: int, verb: str, styled: bool) -> str | None:
     if any(_starts(folded, index, PASSAGE) for index in range(start, end)) or _points_at_passage(folded, start, end):
         return None
+    if DESCRIBED_PASSAGE.match(" ".join(folded[start:end])):
+        return None
     if _content_words(folded, start, end) < MIN_WORDS.get(verb, MIN_PASSAGE_WORDS if styled else SHORT_PASSAGE_WORDS):
         return None
     return " ".join(words[start:end]).strip(" :,.") or None
@@ -137,14 +146,28 @@ def _text_before_command(words: list[str], folded: list[str], start: int) -> str
     return None
 
 
-def inline_writing_text(instruction: str) -> str | None:
+def _command_words(instruction: str) -> tuple[list[str], list[str], int, int]:
     words = [word.strip("\"'“”‘’`") for word in instruction.split()]
     words = [word for word in words if word]
     folded = [_fold(word) for word in words]
     start = 0
     while size := _starts(folded, start, LEAD):
         start += size
-    action = _starts(folded, start, ACTIONS)
+    return words, folded, start, _starts(folded, start, ACTIONS)
+
+
+def describes_passage(instruction: str) -> bool:
+    words, folded, start, action = _command_words(instruction)
+    points = _points_at_passage(folded, 0, len(words)) or any(
+        _starts(folded, index, PASSAGE) for index in range(len(words)))
+    if not action or points:
+        return False
+    start, end, _ = _trim(folded, start + action, len(words))
+    return DESCRIBED_PASSAGE.match(" ".join(folded[start:end])) is not None
+
+
+def inline_writing_text(instruction: str) -> str | None:
+    words, folded, start, action = _command_words(instruction)
     if not action:
         return _text_before_command(words, folded, start)
     verb = " ".join(folded[start:start + action])

@@ -252,3 +252,13 @@ def test_planner_keeps_the_model_for_other_requests() -> None:
     # An insert phrased names-first that matches no to-do: the model routes it.
     with pytest.raises(AssertionError, match="no response left"):
         run_planner("thêm mục Hoàn thành xong rồi")
+
+
+LONG_NAME = "Xác minh và kiểm tra tính chính xác của dữ liệu"
+
+
+def test_whole_name_with_a_separator_is_one_todo() -> None:
+    page = context([("t1", LONG_NAME, False), ("t2", "Gọi khách", False), ("t3", "Gửi hóa đơn", False)])
+    assert ops(plan_todo_status(f"tích {LONG_NAME} trong trang sub man", page)) == [("t1", LONG_NAME, True)]
+    assert ops(plan_todo_status("tích Gọi khách và Gửi hóa đơn", page)) == [
+        ("t2", "Gọi khách", True), ("t3", "Gửi hóa đơn", True)]

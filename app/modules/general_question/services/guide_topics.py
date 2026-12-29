@@ -37,6 +37,11 @@ NOT_COVERED = re.compile(
 PAGE = r'(?:(?:mot|1|cai|a|an|the|my|this|new|deleted|nhung|cac)\s+)*(?:trang|pages?)\b'
 PEOPLE = (r'(?:nguoi (?:khac|dung|vao|moi)|thanh vien|dong nghiep|ban be|'
           r'(?:new )?(?:people|members?|someone|teammates?|users?|colleagues?))')
+PASSWORD_TAIL = (
+    r'(?:\s+(?:tai khoan|dang nhap|cua (?:toi|minh|em)|moi|cu|nay|day|thi|phai|trong|tren|o|cho|taskmanly|app|ung dung|'
+    r'(?:bang|qua|via|by|with) email|lam sao|lam the nao|(?:nhu )?the nao|nhu nao|kieu gi|cach nao|o dau|cho nao|'
+    r'(?:duoc )?(?:khong|ko|k|chu)|my|the|account|in|on|for|of|here))*\s*[?.!]*$'
+)
 TOPIC_PATTERNS = {
     'createPage': (
         rf'\b(?:tao|them|create|make|add) (?:(?:mot|1|moi) )*{PAGE}(?! (?:con|web|chu)\b)'
@@ -46,6 +51,10 @@ TOPIC_PATTERNS = {
         r'\b(?:tao|them|create|add|make|insert) (?:(?:mot|1|cai|a|an|new) )*'
         r'(?:database|table|co so du lieu|bang(?! (?:ai|template|mau|cach|tay)\b))\b'
         r'|\b(?:tao|them|add|create) (?:(?:mot|1|a|an|new) )*(?:cot|property|properties|thuoc tinh|columns?|hang|dong|rows?)\b'
+    ),
+    'changePassword': (
+        r'\b(?:doi|dat|thay|thay doi|cap nhat|lay lai|khoi phuc|quen) (?:lai )?(?:mat khau|password|mk|pass)\b' + PASSWORD_TAIL
+        + r'|\b(?:change|reset|set|update|forgot|forget|recover) (?:(?:my|the|a|new|account|taskmanly) )*password\b' + PASSWORD_TAIL
     ),
     'inviteWorkspace': (
         rf'(?<!cho )(?<!voi )\bmoi (?:them )?{PEOPLE}|\bmoi\b.* vao (?:workspace|khong gian)'

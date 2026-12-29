@@ -346,3 +346,33 @@ def test_numbered_list_is_not_read_as_wrong_numbers() -> None:
     args = {"page_text": page, "title": "Họp", "question": "cần làm gì?", "numbers": set()}
     assert answer_problem("FREE", "1. Gửi báo cáo cho Nam\n2. Họp với khách", **args) is None
     assert answer_problem("FREE", "1. Gửi báo cáo cho Nam lúc 9 giờ", **args) == "wrong_number"
+
+
+@pytest.mark.parametrize(("checked", "expected"), [
+    (False, 'Trang "Ngành marketing" có 0/1 việc đã xong.'),
+    (True, 'Trang "Ngành marketing" có 1/1 việc đã xong:\n- Gọi khách'),
+])
+@pytest.mark.parametrize("question", ["trang Ngành marketing các công việc nào đã làm rồi", "việc nào làm rồi"])
+def test_already_done_question_counts_ticked_todos(question: str, checked: bool, expected: str) -> None:
+    context = make_context([block("t1", "TODO", "Gọi khách", checked=checked)], title="Ngành marketing", databases=False)
+    request = PageQuestionRequest(question=question, questionKind="TODO_STATUS", context=context)
+    assert asyncio.run(PageQuestionService(FakeLLMProvider([])).process(request)).answer == expected
+
+
+def test_suggestions_are_new_short_and_at_most_five():
+    listed = ["Gợi ý:", "- Gọi khách", "- **Khảo sát “khách hàng” mới**", "- Khảo sát khách hàng mới.", "- Họp",
+              "- [ ] Viết bài đăng", "- Đo hiệu quả bài đăng", "- Lập lịch nội dung", "- Chọn kênh quảng bá", "- Tổng hợp phản hồi"]
+    provider = FakeLLMProvider(["\n".join(listed)])
+    response = ask("SUGGEST_TODOS", "nên thêm gì", make_context(MEETING), provider)
+    todos = response.facts["suggestedTodos"]
+    assert todos == ["Khảo sát khách hàng mới", "Viết bài đăng", "Đo hiệu quả bài đăng", "Lập lịch nội dung",
+                     "Chọn kênh quảng bá"]
+    assert response.answer.startswith('Trang "Hội họp tuần"') and all(f"- {item}" in response.answer for item in todos)
+    assert "- [ ] Gọi khách" in provider.calls[0]["user_prompt"]
+
+
+def test_no_usable_suggestion_is_retried_then_refused():
+    provider = FakeLLMProvider(["- Gọi khách", "Không có gì để thêm."])
+    with pytest.raises(WritingNotDoneError):
+        ask("SUGGEST_TODOS", "nên thêm gì", make_context(MEETING), provider)
+    assert len(provider.calls) == 2

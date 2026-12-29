@@ -18,6 +18,15 @@
         "Bấm \"Hàng mới\" để thêm dữ liệu."
       ]
     },
+    "changePassword": {
+      "title": "Đổi mật khẩu",
+      "steps": [
+        "Bấm tên workspace ở đầu sidebar rồi chọn \"Cài đặt\".",
+        "Ở mục \"Hồ sơ\", bấm \"Đổi mật khẩu\". Nếu bạn đăng nhập bằng Google và chưa có mật khẩu, nút này là \"Đặt mật khẩu\".",
+        "Nhập mật khẩu hiện tại và mật khẩu mới hai lần rồi bấm \"Lưu mật khẩu\". Đặt mật khẩu lần đầu thì không cần mật khẩu hiện tại.",
+        "Quên mật khẩu hiện tại thì bấm \"Đặt lại qua email\" ở cùng trang."
+      ]
+    },
     "inviteWorkspace": {
       "title": "Mời thành viên vào workspace",
       "steps": [
@@ -187,6 +196,15 @@
         "Click the database name to rename it.",
         "Click \"Add property\" at the end of the header row, then choose \"Person\" to assign work or \"Date\" to set deadlines.",
         "Click \"New row\" to add data."
+      ]
+    },
+    "changePassword": {
+      "title": "Change your password",
+      "steps": [
+        "Click the workspace name at the top of the sidebar, then choose \"Settings\".",
+        "In \"Profile\", click \"Change password\". If you sign in with Google and have no password yet, the button says \"Set password\".",
+        "Enter your current password and the new one twice, then click \"Save password\". Setting a first password does not ask for a current one.",
+        "Forgot your current password? Click \"Reset via email\" on the same page."
       ]
     },
     "inviteWorkspace": {

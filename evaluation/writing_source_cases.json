@@ -288,6 +288,34 @@
     {
       "input": "tôi muốn dịch câu quán phở đầu hẻm đã tăng giá sang tiếng Anh",
       "text": "quán phở đầu hẻm đã tăng giá"
+    },
+    {
+      "input": "Viết lại một đoạn khoảng 3.500 ký tự",
+      "text": null
+    },
+    {
+      "input": "tóm tắt đoạn văn dài hơn 200 từ giúp mình",
+      "text": null
+    },
+    {
+      "input": "dịch một bài viết khoảng 500 chữ sang tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "dịch đoạn khoảng 200 từ sang tiếng Anh",
+      "text": null
+    },
+    {
+      "input": "rewrite a paragraph of about 200 words",
+      "text": null
+    },
+    {
+      "input": "viết lại một đoạn khoảng 200 từ cho lịch sự hơn",
+      "text": null
+    },
+    {
+      "input": "tóm tắt bài viết 500 chữ nói về chi phí tăng gấp đôi trong quý ba",
+      "text": "bài viết 500 chữ nói về chi phí tăng gấp đôi trong quý ba"
     }
   ]
 }

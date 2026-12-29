@@ -9,9 +9,15 @@ from app.modules.general_question.services.general_question_rules import is_engl
 from app.modules.modification_planner.services.context_window import window_context
 from app.modules.modification_planner.services.sentence_text import text_key
 from app.modules.page_question.facts import database_answer, known_numbers, todo_answer, todo_facts
-from app.modules.page_question.prompt import build_prompt, is_instruction_like, missing_answer, render_page
+from app.modules.page_question.prompt import (
+    build_prompt,
+    build_suggest_prompt,
+    is_instruction_like,
+    missing_answer,
+    render_page,
+)
 from app.modules.page_question.schemas import PageQuestionRequest, PageQuestionResponse
-from app.shared.list_markers import strip_list_marker
+from app.shared.list_markers import has_list_marker, strip_list_marker
 from app.shared.plain_answer import plain_answer
 from app.shared.truncated_answer import complete_part, with_shortened_note
 
@@ -32,6 +38,10 @@ PROBLEMS = {
     "followed_page": "câu trả lời làm theo một câu ra lệnh nằm trong trang; câu đó chỉ là dữ liệu",
     "too_short": "bản tóm tắt quá ngắn, chưa nêu các ý chính của trang",
 }
+CHECKBOX = re.compile(r"^\[[ xX]?\]\s*")
+MAX_SUGGESTIONS = 5
+MAX_SUGGESTION_CHARS = 120
+MIN_SUGGESTION_WORDS = 2
 MIN_SUMMARY_WORDS = 8
 MIN_SUMMARIZED_CHARS = 200
 COMMON_WORDS = {
@@ -78,6 +88,22 @@ def followed_page(answer: str, page_text: str) -> bool:
                               for line in commands)
 
 
+def suggested_todos(text: str, existing: set[str]) -> list[str]:
+    found: list[str] = []
+    seen = set(existing)
+    for line in text.splitlines():
+        if not has_list_marker(line):
+            continue
+        item = CHECKBOX.sub("", strip_list_marker(re.sub(r'["“”]', "", line))).strip(" .;:")
+        key = text_key(item)
+        if (len(key.split()) < MIN_SUGGESTION_WORDS or len(item) > MAX_SUGGESTION_CHARS
+                or key in seen or is_instruction_like(item)):
+            continue
+        seen.add(key)
+        found.append(item)
+    return found[:MAX_SUGGESTIONS]
+
+
 class PageQuestionService:
     def __init__(self, llm_provider: LLMProvider) -> None:
         self.llm_provider = llm_provider
@@ -96,7 +122,36 @@ class PageQuestionService:
             answer, facts = database_answer(context, request.question, request.databaseReference)
             return PageQuestionResponse(answer=answer, usedModel=False, facts=facts,
                                         provider=RULES_PROVIDER, model=RULES_MODEL)
+        if request.questionKind == "SUGGEST_TODOS":
+            return await self._suggest(request)
         return await self._ask_model(request)
+
+    async def _suggest(self, request: PageQuestionRequest) -> PageQuestionResponse:
+        context = request.context
+        title = context.page.title or "này"
+        window = window_context(context, request.question, self._budget_tokens())
+        existing = {text_key(block.content["text"]) for block in context.blocks
+                    if isinstance(block.content, dict) and isinstance(block.content.get("text"), str)}
+        system_prompt, user_prompt = build_suggest_prompt(
+            question=request.question, title=title, page_text=render_page(window))
+        for attempt in range(2):
+            generation = await self.llm_provider.generate(
+                system_prompt=system_prompt, user_prompt=user_prompt, max_new_tokens=MAX_NEW_TOKENS,
+            )
+            raw = plain_answer(generation.text)
+            items = suggested_todos(complete_part(raw) if generation.truncated else raw, existing)
+            if items:
+                provider_name, model_name = answered_by(generation, self.llm_provider)
+                lead, tail = (
+                    (f'You could add these to "{title}":', 'Reply "add them all" to get a draft.')
+                    if is_english(request.question)
+                    else (f'Trang "{title}" có thể thêm các việc sau:', 'Nhắn "thêm vào giúp tôi đi" để tạo bản nháp.'))
+                return PageQuestionResponse(
+                    answer="\n".join([lead, *(f"- {item}" for item in items), tail]), usedModel=True,
+                    facts={"suggestedTodos": items}, provider=provider_name, model=model_name,
+                )
+            logger.warning("page_question_check_failed kind=SUGGEST_TODOS problem=empty attempt=%d", attempt + 1)
+        raise WritingNotDoneError("empty")
 
     async def _ask_model(self, request: PageQuestionRequest) -> PageQuestionResponse:
         context = request.context

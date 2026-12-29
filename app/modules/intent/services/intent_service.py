@@ -8,6 +8,7 @@ from app.modules.intent.prompts.intent_prompt import build_intent_prompt
 from app.modules.intent.schemas.intent_schema import IntentExtraction, IntentRequest, IntentResponse, IntentResult
 from app.modules.intent.services.intent_rules import (
     PAGE_WORD,
+    asks_for_more,
     asks_guide,
     asks_to_create,
     creation_evidence,
@@ -53,6 +54,9 @@ class IntentService:
         if normalized != request.instruction and not asks_guide(request):
             request = request.model_copy(update={"instruction": normalized})
         deterministic = deterministic_result(request)
+        if (request.afterAnswer and asks_for_more(request)
+                and (deterministic is None or deterministic.intent in ('OTHER', 'UNCLEAR'))):
+            deterministic = result('GENERAL_QUESTION')
         if deterministic is not None:
             return IntentResponse(
                 result=self._validate_context(deterministic, request),

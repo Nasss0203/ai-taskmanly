@@ -17,7 +17,7 @@ UNFINISHED = re.compile(
     r"\b(?:chua|con lai|con gi|con viec|con nhung|con muc|con to ?do|not done|not finished|unfinished|"
     r"left|pending|open|remaining)\b"
 )
-FINISHED = re.compile(r"\b(?:da xong|da lam xong|da hoan thanh|da tich|xong roi|completed|finished|done)\b")
+FINISHED = re.compile(r"\b(?:da xong|da lam xong|da hoan thanh|da tich|xong roi|da lam|da duoc lam|duoc lam|lam roi|lam xong|completed|finished|done)\b")
 DONE_CHOICES = {"done", "xong", "da xong", "hoan thanh", "da hoan thanh", "completed", "finished"}
 OPEN_CHOICES = {"to do", "todo", "chua lam", "chua bat dau", "not started", "can lam"}
 PERSON_TYPES = {"TEXT", "PEOPLE", "PERSON"}

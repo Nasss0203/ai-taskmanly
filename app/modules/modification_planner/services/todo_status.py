@@ -75,6 +75,7 @@ class TodoStatusRequest:
     items: tuple[TodoItem, ...]
     # "gửi email xong rồi": only a tick when a name matches a to-do.
     item_first: bool
+    whole: TodoItem
 
 
 @dataclass(frozen=True)
@@ -117,7 +118,8 @@ def parse_todo_status(instruction: str) -> TodoStatusRequest | None:
         # "hoàn thành trang sub man": a Page is never a to-do name.
         if not items or any(PAGE_WORD.search(item.key) for item in items):
             return None
-        return TodoStatusRequest(checked, items, item_first)
+        whole = span.strip(" " + QUOTES + ".!")
+        return TodoStatusRequest(checked, items, item_first, TodoItem(text=whole, key=text_key(whole)))
     return None
 
 
@@ -159,7 +161,9 @@ def plan_todo_status(instruction: str, context: AiPageContext) -> AiModification
     if request is None:
         return None
     todos = todos_in(context)
-    matches = [(item, match_item(item, todos, request.checked)) for item in request.items]
+    named_whole = len(request.items) > 1 and any(todo.key == request.whole.key for todo in todos)
+    items = (request.whole,) if named_whole else request.items
+    matches = [(item, match_item(item, todos, request.checked)) for item in items]
     # "thêm mục Hoàn thành xong rồi" is an insert when no to-do matches; any
     # other names-first sentence is asked back, never sent to the insert model.
     if (request.item_first and not any(found for _, found in matches)

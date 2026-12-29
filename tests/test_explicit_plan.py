@@ -10,6 +10,7 @@ from app.modules.modification_planner.services.explicit_plan import EXPLICIT_CON
 from app.modules.modification_planner.services.modification_planner_service import ModificationPlannerService
 from scripts.evaluate_generation import CONTEXTS
 from tests.fakes.fake_async_llm_provider import FakeLLMProvider
+from tests.test_page_question import block, make_context
 
 
 def context(name: str) -> AiPageContext:
@@ -147,3 +148,10 @@ def test_content_without_a_kind_is_left_to_the_model_when_unsure(instruction, pa
 ])
 def test_an_unsure_place_is_left_to_the_model(instruction, page) -> None:
     assert plan_explicit_content(instruction, context(page), None) is None
+
+
+@pytest.mark.parametrize(("kind", "planned"), [("TODO", True), ("HEADER", False)])
+def test_adding_a_todo_that_is_already_there_is_still_planned_by_rule(kind, planned):
+    context = AiPageContext.model_validate(make_context([block("t1", kind, "Gửi hóa đơn")], databases=False))
+    plan = plan_explicit_content("thêm to-do gửi hóa đơn vào trang Hội họp tuần", context, None)
+    assert (plan is not None) is planned

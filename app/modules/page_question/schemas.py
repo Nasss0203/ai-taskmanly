@@ -5,7 +5,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_valida
 from app.modules.modification_planner.schemas.modification_planner_schema import AiPageContext
 from app.shared.request_limits import Instruction, validate_page_context, validate_page_input_budget
 
-QuestionKind = Literal["TODO_STATUS", "DATABASE_COUNT", "SUMMARY", "FREE"]
+QuestionKind = Literal["TODO_STATUS", "DATABASE_COUNT", "SUMMARY", "FREE", "SUGGEST_TODOS"]
 
 
 class PageQuestionRequest(BaseModel):
