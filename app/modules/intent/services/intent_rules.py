@@ -355,11 +355,13 @@ def general_question_request(request: IntentRequest) -> bool:
     return asks_now(source) or asks_live_data(source) or asks_general(source)
 
 
+MORE_QUALITY = r'(?:ro(?:\s+rang)?|ky|chi tiet|cu the|sau|de hieu|don gian)'
+MAX_ASK_FOR_MORE = 120
 ASKS_FOR_MORE = re.compile(
-    r'^(?:'
-    r'(?:(?:noi|giai thich|trinh bay|ke|mo ta|phan tich)\s+)?'
-    r'(?:(?:ro|ky|chi tiet|cu the|sau)\s+(?:hon|them)|chi tiet|cu the|tiep(?:\s+tuc)?)'
-    r'|(?:noi|giai thich|ke)\s+(?:them|(?:de hieu|don gian)\s+hon)'
+    rf'^(?:(?:{pattern("want", "lead", "lead_short")}|muon|can|i want|i need)\s+)*(?:'
+    r'(?:(?:noi|giai thich|trinh bay|ke|mo ta|phan tich|biet|hieu|tim hieu|nghe)\s+)?'
+    rf'(?:{MORE_QUALITY}(?:(?: va |, ?| ){MORE_QUALITY})*\s+(?:hon|them)|chi tiet|cu the|tiep(?:\s+tuc)?)'
+    r'|(?:noi|giai thich|ke|biet|hieu|tim hieu|nghe)\s+them'
     r'|(?:cho|lay|neu)\s+(?:(?:toi|minh|em)\s+)?(?:(?:them|mot|vai|mot vai|1)\s+)*vi du(?:\s+(?:cu the|thuc te|khac))?'
     r'|vi du(?:\s+(?:cu the|thuc te|khac))?'
     r'|con gi (?:nua|khac)|con nua|(?:tai|vi) sao(?:\s+(?:vay|the|lai the))?'
@@ -369,9 +371,30 @@ ASKS_FOR_MORE = re.compile(
 )
 
 
+ABOUT_THE_ANSWER = re.compile(
+    r'\b(?:n[óo]i|gi[ảa]i th[íi]ch|hi[ểe]u|ch[ưu]a r[õo]|l[àa]m r[õo]|tr[ảa] l[ờo]i|t[óo]m l[ạa]i'
+    r'|(?:r[õo]|k[ỹĩy]|s[âa]u|chi ti[ếe]t|c[ụu] th[ểe]|[đd][ơo]n gi[ảa]n|ng[ắa]n g[ọo]n|ng[ắa]n) h[ơo]n'
+    r'|elaborate|simpler|explain)\b'
+)
+STARTS_WITH_COMMAND = re.compile(
+    rf'^(?:(?:{pattern("want", "lead", "lead_short", "let_me")}|muon|can)\s+)*'
+    r'(?:them|xoa|bo|sua|doi|thay|tich|danh dau|ghi|chen|dich|chuyen|tao|dat|rut gon|cat|cap nhat|luu|gui|goi|mua|tim|mo'
+    r'|trau chuot|tom tat|viet(?!\s+(?:chi tiet|ro|ky|ngan gon|ngan)\s+hon)'
+    r'|check|uncheck|remove|delete|add|translate|rewrite|open|find)\b'
+)
+NAMES_A_PASSAGE = re.compile(r'\b(?:doan|noi dung|van ban|cau nay|cau sau|bai viet)\b')
+
+
 def asks_for_more(request: IntentRequest) -> bool:
-    return not request.selectedText and ASKS_FOR_MORE.match(
-        fold(request.instruction).strip(' .!?')) is not None
+    text = ' '.join(fold(request.instruction).split()).strip(' .!?')
+    if request.selectedText or len(text) > MAX_ASK_FOR_MORE:
+        return False
+    if ASKS_FOR_MORE.match(text):
+        return True
+    return (ABOUT_THE_ANSWER.search(' '.join(request.instruction.lower().split())) is not None
+            and not STARTS_WITH_COMMAND.match(text) and not NAMES_A_PASSAGE.search(text)
+            and not PAGE_WORD.search(text) and not inline_source(request.instruction)
+            and not named_languages(request.instruction) and not creation_evidence(request.instruction))
 
 
 def unsafe_override(source: str) -> bool:

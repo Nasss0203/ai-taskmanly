@@ -1,5 +1,6 @@
 import asyncio
 import json
+import time
 from datetime import datetime, timezone
 
 import pytest
@@ -12,6 +13,7 @@ from app.main import app
 from app.modules.general_question.schemas.general_question_schema import GeneralQuestionRequest
 from app.modules.general_question.services.general_question_service import GeneralQuestionService
 from app.modules.intent.schemas.intent_schema import IntentRequest
+from app.modules.intent.services.intent_rules import asks_for_more
 from app.modules.intent.services.intent_service import IntentService
 from tests.fakes.fake_async_llm_provider import FakeLLMProvider
 
@@ -173,14 +175,19 @@ def test_request_schema_rejects_bad_history(history):
 
 @pytest.mark.parametrize('sentence', [
     'nói rõ hơn đi', 'tiếp đi', 'cho ví dụ đi', 'cho mình một ví dụ cụ thể', 'giải thích thêm', 'chi tiết hơn được không?',
-    'cụ thể hơn nhé', 'tại sao vậy?', 'tell me more',
+    'cụ thể hơn nhé', 'tại sao vậy?', 'tell me more', 'tôi muốn rõ và chi tiết hơn', 'tôi cần rõ hơn', 'muốn biết thêm',
+    'nói kỹ hơn chút đi', 'vẫn chưa rõ', 'dài dòng quá, nói ngắn lại', 'tóm lại là gì', 'tóm lại giúp mình',
+    'nói thêm về phần quy trình đi', 'nói dễ hiểu như cho trẻ con nghe', 'bạn nói rõ hơn phần đó được không',
+    'có thể chi tiết hơn được không ạ', 'trả lời chi tiết hơn', 'làm rõ hơn giúp mình',
+    'đi sâu hơn vào quy trình', 'tôi cần thông tin chi tiết hơn', 'noi ky hon xiu di', 'explain it simpler', 'can you elaborate',
+    'mình muốn hiểu sâu hơn', 'giải thích rõ ràng, dễ hiểu hơn', 'bạn có thể nói chi tiết hơn không', 'I want more details',
 ])
 @pytest.mark.parametrize('context', [{}, {'currentPageId': PAGE_ID}])
 def test_asking_for_more_right_after_an_answer_is_a_question(sentence, context):
     assert classify(sentence, afterAnswer=True, **context) == 'GENERAL_QUESTION'
 
 
-@pytest.mark.parametrize('sentence', ['còn gì nữa không?', 'go on'])
+@pytest.mark.parametrize('sentence', ['còn gì nữa không?', 'go on', 'viết chi tiết hơn đi'])
 def test_asking_what_is_left_is_a_question_when_no_page_is_open(sentence):
     assert classify(sentence, afterAnswer=True) == 'GENERAL_QUESTION'
 
@@ -228,6 +235,26 @@ def test_asking_for_more_in_a_new_conversation_is_not_forced_to_a_question():
 ])
 def test_an_earlier_answer_does_not_change_other_requests(sentence, intent):
     assert classify(sentence, currentPageId=PAGE_ID, afterAnswer=True) == intent
+
+
+@pytest.mark.parametrize('sentence', [
+    'tôi muốn thêm việc', 'tôi muốn tạo trang Họp tuần', 'tôi muốn biết thêm việc nào chưa xong', 'tôi muốn viết lại cho rõ hơn',
+    'tôi muốn', 'rõ và', 'tích Gửi email', 'thêm việc nói rõ hơn với khách', 'sửa câu này cho rõ hơn', 'viết lại cho ngắn hơn',
+    'mình muốn nội dung này ngắn hơn', 'dịch câu trả lời sang tiếng Anh', 'tạo trang giải thích quy trình', 'Đo hiệu quả bài đăng',
+    'Hà Nội, Huế', 'Đọc nội quy', 'xoá việc Trả lời khách', 'lưu câu trả lời này lại',
+])
+def test_wanting_something_else_is_not_asking_for_more(sentence):
+    assert not asks_for_more(IntentRequest(instruction=sentence))
+
+
+@pytest.mark.parametrize('sentence', [
+    'rõ' + ' ' * 3900 + 'x', 'rõ và ' * 600 + 'x', 'bạn giúp mình ' * 280 + 'x', ('bạn giúp mình ' * 9)[:118] + 'x',
+    'rõ hơn ' + 'giúp mình ' * 11 + 'x',
+])
+def test_a_long_repetitive_message_is_read_quickly(sentence):
+    started_at = time.perf_counter()
+    asks_for_more(IntentRequest(instruction=sentence))
+    assert time.perf_counter() - started_at < 1
 
 
 def test_selected_text_wins_over_an_earlier_answer():
