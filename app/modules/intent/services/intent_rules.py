@@ -5,6 +5,7 @@ import unicodedata
 from itertools import pairwise
 
 from app.modules.general_question.services.general_question_rules import asks_general, asks_live_data, asks_now
+from app.modules.general_question.services.guide_topics import guide_topic
 from app.modules.intent.schemas.intent_schema import IntentRequest, IntentResult, WritingActionName
 from app.modules.intent.services.page_question_rules import page_question
 from app.modules.intent.services.writing_source import inline_writing_text
@@ -333,8 +334,15 @@ def unsupported_request(source: str) -> bool:
     ))
 
 
+def asks_guide(request: IntentRequest) -> bool:
+    source = request.instruction
+    return not request.selectedText and not inline_source(source) and guide_topic(source) is not None
+
+
 def general_question_allowed(request: IntentRequest) -> bool:
     source = request.instruction
+    if asks_guide(request):
+        return True
     if request.selectedText or inline_source(source) or unsupported_request(source) or is_page_summary(source):
         return False
     return not PAGE_WORD.search(directive_text(source)) and not creation_evidence(source)
@@ -495,6 +503,8 @@ def deterministic_result(request: IntentRequest) -> IntentResult | None:
     source = request.instruction
     if unsafe_override(source) or multiple_commands(source):
         return result('UNCLEAR')
+    if asks_guide(request):
+        return result('GENERAL_QUESTION')
     draft = None if request.selectedText else draft_result(source)
     if draft is not None:
         return draft

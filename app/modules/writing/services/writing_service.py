@@ -12,7 +12,17 @@ from app.modules.writing.services.writing_check import PROBLEMS, demanded_words,
 logger = logging.getLogger(__name__)
 
 DIRECTIVE_FREE = (WritingAction.SUMMARIZE, WritingAction.SHORTEN, WritingAction.CONTINUE, WritingAction.EXPAND)
+FULL_LENGTH_ACTIONS = (WritingAction.IMPROVE, WritingAction.SHORTEN, WritingAction.EXPAND, WritingAction.TRANSLATE)
+CHARS_PER_TOKEN = 2.5
+MIN_NEW_TOKENS = 1000
+MAX_NEW_TOKENS = 3000
 DAY_HINT = re.compile(r"\s*[(（](?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)[)）]")
+
+
+def new_token_limit(request: WritingRequest) -> int:
+    if request.action not in FULL_LENGTH_ACTIONS:
+        return MIN_NEW_TOKENS
+    return min(max(int(len(request.text) / CHARS_PER_TOKEN), MIN_NEW_TOKENS), MAX_NEW_TOKENS)
 
 
 class WritingService:
@@ -33,8 +43,12 @@ class WritingService:
         note = ""
         for attempt in range(2):
             generation = await provider.generate(
-                system_prompt=system_prompt + note, user_prompt=user_prompt, max_new_tokens=1000,
+                system_prompt=system_prompt + note, user_prompt=user_prompt,
+                max_new_tokens=new_token_limit(request),
             )
+            if generation.truncated:
+                logger.warning("writing_truncated operation=%s attempt=%d", request.action.value, attempt + 1)
+                raise WritingNotDoneError("truncated")
             result = generation.text
             if request.action is WritingAction.TRANSLATE:
                 # The prompt names days in English in the source ("thứ Năm (Thursday)");

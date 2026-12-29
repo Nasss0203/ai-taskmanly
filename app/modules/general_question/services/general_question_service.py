@@ -8,9 +8,13 @@ from app.modules.general_question.schemas.general_question_schema import General
 from app.modules.general_question.services.general_question_rules import (
     asks_live_data,
     asks_now,
+    is_english,
     live_data_answer,
     now_answer,
 )
+from app.modules.general_question.services.guide_topics import guide_answer, guide_topic
+from app.shared.plain_answer import plain_answer
+from app.shared.truncated_answer import complete_part, with_shortened_note
 
 logger = logging.getLogger(__name__)
 
@@ -28,14 +32,20 @@ class GeneralQuestionService:
             return self._rules_answer(now_answer(request.question, request.now))
         if asks_live_data(request.question):
             return self._rules_answer(live_data_answer(request.question))
+        topic = guide_topic(request.question)
+        if topic is not None:
+            return self._rules_answer(guide_answer(topic, is_english(request.question)))
         started_at = perf_counter()
         system_prompt, user_prompt = build_general_question_prompt(request.question, request.now)
         for attempt in range(2):
             generation = await self.llm_provider.generate(
                 system_prompt=system_prompt, user_prompt=user_prompt, max_new_tokens=MAX_NEW_TOKENS,
             )
-            answer = generation.text.strip()
+            text = plain_answer(generation.text)
+            answer = complete_part(text) if generation.truncated else text
             if answer:
+                if generation.truncated:
+                    answer = with_shortened_note(answer, is_english(request.question))
                 provider_name, model_name = answered_by(generation, self.llm_provider)
                 logger.info('general_question_answered provider=%s model=%s latency_ms=%.2f attempt=%d',
                             provider_name, model_name, (perf_counter() - started_at) * 1000, attempt + 1)

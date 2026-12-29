@@ -28,6 +28,11 @@ ASKS_LIVE_DATA = re.compile(
     r'gia vang|gia xang|gia dau|ti gia|ty gia|exchange rates?|stock prices?|bitcoin price|'
     r'gia (?:bitcoin|btc|co phieu|chung khoan|usd|do la|euro)|ket qua (?:xo so|bong da|tran dau)|ty so tran)\b'
 )
+DEFINES_LIVE_TERM = re.compile(
+    r'^(?:thoi tiet|tin tuc|ban tin|thoi su|gia vang|gia xang|gia dau|ti gia|ty gia) '
+    r'(?:co )?(?:nghia )?la gi\s*\??$'
+)
+UNACCENTED_VIETNAMESE = re.compile(r'\b(?:lam sao|lam the|the nao|cach|khong|duoc|trang|toi|minh|la gi)\b')
 ASKS_GENERAL = re.compile(
     r'^(?:xin chao|chao|hello|hi|hey|cam on|thanks?|thank you|ban la ai|ban ten gi|who are you|'
     r'ban lam duoc gi|ban giup duoc gi|what can you do|cach dung|huong dan dung|lam sao|lam the nao|'
@@ -48,7 +53,8 @@ def asks_now(question: str) -> bool:
 
 
 def asks_live_data(question: str) -> bool:
-    return bool(ASKS_LIVE_DATA.search(fold(question)))
+    text = fold(question)
+    return bool(ASKS_LIVE_DATA.search(text)) and not DEFINES_LIVE_TERM.match(text)
 
 
 def asks_general(question: str) -> bool:
@@ -56,9 +62,9 @@ def asks_general(question: str) -> bool:
 
 
 def is_english(question: str) -> bool:
-    if fold(question) != question.casefold().strip():
+    if fold(question) != re.sub(r'\s+', ' ', question.casefold()).strip() or UNACCENTED_VIETNAMESE.search(fold(question)):
         return False
-    return bool(re.search(r'\b(?:what|how|why|who|when|where|which|is|are|the|today|time|date|day|weather)\b',
+    return bool(re.search(r'\b(?:what|how|why|who|when|where|which|is|are|the|today|time|date|day|weather|can i|do i|does)\b',
                           question.casefold()))
 
 

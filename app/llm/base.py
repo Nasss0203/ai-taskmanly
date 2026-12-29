@@ -15,6 +15,7 @@ class LLMGenerationResult:
     usage: LLMTokenUsage | None = None
     provider_name: str | None = None
     model_name: str | None = None
+    truncated: bool = False
 
 
 class LLMProvider(Protocol):

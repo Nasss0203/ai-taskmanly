@@ -334,3 +334,36 @@ def test_the_day_hint_is_removed_from_a_translation() -> None:
         action=WritingAction.TRANSLATE, text="Cuộc họp tuần này dời sang thứ Năm lúc 10 giờ.", language="Japanese")))
     assert response.result == "今週の会議は木曜日の10時になります。"
     assert "thứ Năm (Thursday)" in provider.calls[0]["user_prompt"]
+
+
+@pytest.mark.parametrize("action", list(WritingAction))
+def test_truncated_writing_is_refused_without_a_second_run(action: WritingAction) -> None:
+    provider = FakeLLMProvider([LLMGenerationResult("Kết quả đang viết dở", truncated=True)])
+    request = WritingRequest(action=action, text="Nội dung cần xử lý.", language="Vietnamese")
+
+    with pytest.raises(WritingNotDoneError) as error:
+        asyncio.run(WritingService(provider).process(request))
+
+    assert error.value.problem == "truncated"
+    assert len(provider.calls) == 1
+
+
+@pytest.mark.parametrize(("action", "length", "limit"), [
+    (WritingAction.IMPROVE, 200, 1000),
+    (WritingAction.IMPROVE, 6000, 2400),
+    (WritingAction.SHORTEN, 6000, 2400),
+    (WritingAction.EXPAND, 6000, 2400),
+    (WritingAction.TRANSLATE, 6000, 2400),
+    (WritingAction.TRANSLATE, 8000, 3000),
+    (WritingAction.SUMMARIZE, 6000, 1000),
+    (WritingAction.CONTINUE, 6000, 1000),
+])
+def test_token_limit_follows_the_source_length(
+    action: WritingAction, length: int, limit: int, no_quality_check: None,
+) -> None:
+    provider = FakeLLMProvider(["Result."])
+    request = WritingRequest(action=action, text="a" * length, language="English")
+
+    asyncio.run(WritingService(provider).process(request))
+
+    assert provider.calls[0]["max_new_tokens"] == limit

@@ -1,0 +1,344 @@
+{
+  "vi": {
+    "createPage": {
+      "title": "Tạo page và việc cần làm",
+      "steps": [
+        "Ở Trang chủ, bấm \"Page mới\".",
+        "Nhập tiêu đề rồi bấm vào phần nội dung để bắt đầu viết.",
+        "Gõ \"/\" và chọn \"Việc cần làm\" để tạo danh sách có ô tích.",
+        "Gõ \"@\" để nhắc tên một người, page hoặc database."
+      ]
+    },
+    "createDatabase": {
+      "title": "Tạo database và thêm cột",
+      "steps": [
+        "Trong một page, gõ \"/\" và chọn \"View bảng\".",
+        "Bấm vào tên database để đặt tên.",
+        "Bấm \"Thêm property\" ở cuối hàng tiêu đề, chọn \"Người\" để giao việc hoặc \"Ngày\" để đặt hạn.",
+        "Bấm \"Hàng mới\" để thêm dữ liệu."
+      ]
+    },
+    "inviteWorkspace": {
+      "title": "Mời thành viên vào workspace",
+      "steps": [
+        "Bấm tên workspace ở đầu sidebar.",
+        "Chọn \"Mời thành viên\". Không thấy mục này nghĩa là bạn chưa có quyền mời.",
+        "Tìm theo tên hoặc email rồi chọn người cần mời.",
+        "Chọn vai trò và bấm \"Gửi lời mời\"."
+      ]
+    },
+    "teamspace": {
+      "title": "Tạo teamspace và mời thành viên",
+      "steps": [
+        "Di chuột vào dòng \"Teamspace\" ở sidebar và bấm dấu +.",
+        "Đặt tên, chọn mục \"Hiển thị\" rồi bấm \"Tạo teamspace\".",
+        "Di chuột vào teamspace, bấm dấu … và chọn \"Thành viên\".",
+        "Bấm \"Mời thành viên workspace...\" và chọn người cần mời."
+      ]
+    },
+    "sharePage": {
+      "title": "Chia sẻ page",
+      "steps": [
+        "Mở page rồi bấm \"Chia sẻ\" ở góc trên bên phải.",
+        "Tìm người theo tên hoặc email, chọn mức quyền và bấm \"Chia sẻ\".",
+        "Ở \"Quyền truy cập chung\", chọn ai mở được page khi có link.",
+        "Bấm \"Sao chép link\" để gửi cho người khác."
+      ]
+    },
+    "comment": {
+      "title": "Bình luận và nhắc tên",
+      "steps": [
+        "Di chuột vào một block và bấm biểu tượng bình luận ở bên phải.",
+        "Viết nội dung, gõ \"@\" để nhắc tên người cần xem.",
+        "Bấm \"Bình luận\" để gửi. Người được nhắc sẽ nhận thông báo trong Hộp thư."
+      ]
+    },
+    "inbox": {
+      "title": "Xem thông báo trong Hộp thư",
+      "steps": [
+        "Bấm \"Hộp thư\" ở sidebar. Con số bên cạnh là số thông báo chưa đọc.",
+        "Chọn \"Tất cả\" hoặc \"Chưa đọc\" để lọc danh sách.",
+        "Bấm vào một thông báo để mở nội dung liên quan."
+      ]
+    },
+    "activity": {
+      "title": "Xem lịch sử hoạt động của page",
+      "steps": [
+        "Mở page, bấm dấu … ở góc trên bên phải và chọn \"Hoạt động\".",
+        "Xem ai đã thay đổi gì và vào lúc nào, xếp theo ngày."
+      ]
+    },
+    "databaseViews": {
+      "title": "Đổi view, lọc và sắp xếp",
+      "steps": [
+        "Bấm dấu + cạnh tên view để thêm view \"Board\" hoặc \"Lịch\".",
+        "Bấm vào tên view để chuyển qua lại. Dữ liệu giữ nguyên, chỉ đổi cách hiển thị.",
+        "Bấm biểu tượng \"Lọc\" để chỉ hiện những hàng thoả điều kiện.",
+        "Bấm biểu tượng \"Sắp xếp\" để đổi thứ tự các hàng."
+      ]
+    },
+    "subtasks": {
+      "title": "Chia nhỏ việc bằng việc con",
+      "steps": [
+        "Di chuột vào một hàng trong database và bấm \"Mở\".",
+        "Ở mục \"Việc con\", bấm \"Thêm việc con\" và nhập tên.",
+        "Trong bảng, bấm mũi tên cạnh hàng cha để hiện hoặc ẩn việc con."
+      ]
+    },
+    "importExport": {
+      "title": "Nhập và xuất dữ liệu",
+      "steps": [
+        "Nhập vào database: mở \"Cài đặt view\", chọn \"Nhập / Xuất\" rồi \"Nhập CSV / Excel\".",
+        "Xuất database: cũng ở \"Nhập / Xuất\", chọn \"Xuất CSV\" hoặc \"Xuất Excel\".",
+        "Với page: bấm dấu … ở góc trên, chọn \"Nhập / Xuất\" để nhập hoặc xuất Markdown."
+      ]
+    },
+    "template": {
+      "title": "Tạo page từ template",
+      "steps": [
+        "Bấm \"Template\" ở sidebar và tìm mẫu phù hợp.",
+        "Mở template để xem chi tiết rồi bấm \"Dùng template\".",
+        "Chọn workspace đích và xác nhận. Nội dung được sao chép thành page mới."
+      ]
+    },
+    "favorites": {
+      "title": "Đánh dấu page yêu thích",
+      "steps": [
+        "Mở page và bấm ngôi sao ở góc trên bên phải.",
+        "Page hiện ở mục \"Yêu thích\" trên sidebar. Bấm ngôi sao lần nữa để bỏ."
+      ]
+    },
+    "trash": {
+      "title": "Xoá và khôi phục page",
+      "steps": [
+        "Bấm dấu … của page và chọn \"Chuyển vào thùng rác\".",
+        "Bấm \"Thùng rác\" ở sidebar và tìm page cần lấy lại.",
+        "Bấm \"Khôi phục\" ở page đó."
+      ]
+    },
+    "lockPage": {
+      "title": "Khoá page để tránh sửa nhầm",
+      "steps": [
+        "Mở page và bấm dấu … ở góc trên bên phải.",
+        "Chọn \"Khoá page\". Không thấy mục này nghĩa là bạn chưa có quyền khoá.",
+        "Muốn sửa tiếp, chọn \"Mở khoá page\" ở cùng menu."
+      ]
+    },
+    "publishSite": {
+      "title": "Xuất bản page thành site",
+      "steps": [
+        "Mở page, bấm \"Chia sẻ\" và chuyển sang tab \"Xuất bản\".",
+        "Bấm nút \"Xuất bản\". Ai có link đều xem được page.",
+        "Bấm \"Xem site\" để kiểm tra, hoặc \"Gỡ xuất bản\" để dừng công khai."
+      ]
+    },
+    "askAi": {
+      "title": "Nhờ AI tạo page",
+      "steps": [
+        "Bấm \"Hỏi AI\" ở sidebar.",
+        "Mô tả page bạn muốn, ví dụ \"Tạo page kế hoạch tuần có danh sách việc cần làm\", rồi nhấn Enter.",
+        "Đọc kỹ \"Bản nháp page mới\". Lúc này page chưa được tạo.",
+        "Tích ô xác nhận đã xem lại rồi bấm \"Xác nhận\"."
+      ]
+    },
+    "createTemplate": {
+      "title": "Tạo template từ page",
+      "steps": [
+        "Mở page muốn làm mẫu, bấm dấu … ở góc trên bên phải và chọn \"Lưu thành template\".",
+        "Đặt tên, viết mô tả và chọn \"Phạm vi hiển thị\", rồi bấm \"Lưu template\".",
+        "Bấm tên workspace ở đầu sidebar, chọn \"Creator Studio\" rồi mở \"Template của tôi\" để xem lại.",
+        "Sau này sửa page gốc, vào tab \"Phiên bản\" của template và bấm \"Tạo phiên bản mới\" để cập nhật."
+      ]
+    },
+    "publishTemplate": {
+      "title": "Đưa template lên marketplace",
+      "steps": [
+        "Trong \"Creator Studio\", mở template, vào tab \"Phiên bản\" và bấm \"Xuất bản\" ở phiên bản muốn phát hành.",
+        "Sang tab \"Marketplace\" và bấm \"Thiết lập niêm yết\".",
+        "Điền thông tin, chọn cách xem trước và giá bán, rồi bấm \"Lưu thay đổi\".",
+        "Ở \"Phát hành lên marketplace\", chọn phiên bản và danh mục, rồi bấm nút \"Phát hành\".",
+        "Kiểm tra lại và xác nhận. Từ lúc này template hiện công khai, muốn dừng thì bấm \"Gỡ xuất bản\"."
+      ]
+    },
+    "creatorProfile": {
+      "title": "Hồ sơ và số liệu creator",
+      "steps": [
+        "Trong \"Creator Studio\", mở \"Hồ sơ\", điền \"Tên định danh\" và \"Tên hiển thị\", rồi bấm \"Tạo hồ sơ\".",
+        "Tải ảnh đại diện và ảnh bìa lên. Hai mục này chỉ dùng được sau khi đã tạo hồ sơ.",
+        "Bấm \"Xem hồ sơ công khai\" để thấy trang mà người khác nhìn thấy.",
+        "Mở \"Phân tích\" để xem lượt xem, lượt dùng, lượt mua và thu nhập của từng template."
+      ]
+    }
+  },
+  "en": {
+    "createPage": {
+      "title": "Create a page and a to-do list",
+      "steps": [
+        "On Home, click \"New page\".",
+        "Type a title, then click the content area to start writing.",
+        "Type \"/\" and choose \"To-do\" to add a checklist.",
+        "Type \"@\" to mention a person, page or database."
+      ]
+    },
+    "createDatabase": {
+      "title": "Create a database and add columns",
+      "steps": [
+        "Inside a page, type \"/\" and choose \"Table view\".",
+        "Click the database name to rename it.",
+        "Click \"Add property\" at the end of the header row, then choose \"Person\" to assign work or \"Date\" to set deadlines.",
+        "Click \"New row\" to add data."
+      ]
+    },
+    "inviteWorkspace": {
+      "title": "Invite members to the workspace",
+      "steps": [
+        "Click the workspace name at the top of the sidebar.",
+        "Choose \"Invite members\". If it is missing, you do not have permission to invite.",
+        "Search by name or email, then select the people to invite.",
+        "Pick a role and click \"Send invite\"."
+      ]
+    },
+    "teamspace": {
+      "title": "Create a teamspace and invite members",
+      "steps": [
+        "Hover over \"Teamspaces\" in the sidebar and click +.",
+        "Name it, pick a \"Visibility\" option and click \"Create teamspace\".",
+        "Hover over the teamspace, click … and choose \"Members\".",
+        "Click \"Invite a workspace member...\" and select who to invite."
+      ]
+    },
+    "sharePage": {
+      "title": "Share a page",
+      "steps": [
+        "Open the page and click \"Share\" in the top right corner.",
+        "Search people by name or email, choose an access level and click \"Share\".",
+        "Under \"General access\", choose who can open the page with the link.",
+        "Click \"Copy link\" to send it to others."
+      ]
+    },
+    "comment": {
+      "title": "Comment and mention people",
+      "steps": [
+        "Hover over a block and click the comment icon on the right.",
+        "Write your comment and type \"@\" to mention someone.",
+        "Click \"Comment\" to send it. Mentioned people get a notification in their Inbox."
+      ]
+    },
+    "inbox": {
+      "title": "Check notifications in your Inbox",
+      "steps": [
+        "Click \"Inbox\" in the sidebar. The number next to it counts unread notifications.",
+        "Switch between \"All\" and \"Unread\" to narrow the list.",
+        "Click a notification to open the related content."
+      ]
+    },
+    "activity": {
+      "title": "See the activity of a page",
+      "steps": [
+        "Open the page, click … in the top right corner and choose \"Activity\".",
+        "See who changed what and when, grouped by day."
+      ]
+    },
+    "databaseViews": {
+      "title": "Switch views, filter and sort",
+      "steps": [
+        "Click + next to the view names to add a \"Board\" or \"Calendar\" view.",
+        "Click a view name to switch. The data stays the same, only the layout changes.",
+        "Click the \"Filter\" icon to show only the rows that match.",
+        "Click the \"Sort\" icon to change the order of the rows."
+      ]
+    },
+    "subtasks": {
+      "title": "Break work into sub-tasks",
+      "steps": [
+        "Hover over a database row and click \"Open\".",
+        "Under \"Sub-tasks\", click \"Add sub-task\" and type a name.",
+        "In the table, click the arrow next to the parent row to show or hide its sub-tasks."
+      ]
+    },
+    "importExport": {
+      "title": "Import and export data",
+      "steps": [
+        "Import into a database: open \"View settings\", choose \"Import / Export\", then \"Import CSV / Excel\".",
+        "Export a database: in the same \"Import / Export\" menu, choose \"Export CSV\" or \"Export Excel\".",
+        "For a page: click … in the top corner and choose \"Import / Export\" to import or export Markdown."
+      ]
+    },
+    "template": {
+      "title": "Create a page from a template",
+      "steps": [
+        "Click \"Templates\" in the sidebar and find one that fits.",
+        "Open the template to see its details, then click \"Use template\".",
+        "Choose the destination workspace and confirm. The content is copied into a new page."
+      ]
+    },
+    "favorites": {
+      "title": "Add a page to Favorites",
+      "steps": [
+        "Open the page and click the star in the top right corner.",
+        "The page appears under \"Favorites\" in the sidebar. Click the star again to remove it."
+      ]
+    },
+    "trash": {
+      "title": "Delete and restore a page",
+      "steps": [
+        "Click … on the page and choose \"Move to trash\".",
+        "Click \"Trash\" in the sidebar and find the page you want back.",
+        "Click \"Restore\" on that page."
+      ]
+    },
+    "lockPage": {
+      "title": "Lock a page to prevent edits",
+      "steps": [
+        "Open the page and click … in the top right corner.",
+        "Choose \"Lock page\". If it is missing, you do not have permission to lock it.",
+        "To edit again, choose \"Unlock page\" in the same menu."
+      ]
+    },
+    "publishSite": {
+      "title": "Publish a page as a site",
+      "steps": [
+        "Open the page, click \"Share\" and switch to the \"Publish\" tab.",
+        "Click the \"Publish\" button. Anyone with the link can view the page.",
+        "Click \"View site\" to check it, or \"Unpublish\" to make it private again."
+      ]
+    },
+    "askAi": {
+      "title": "Ask AI to create a page",
+      "steps": [
+        "Click \"Ask AI\" in the sidebar.",
+        "Describe the page you want, for example \"Create a weekly plan page with a to-do list\", then press Enter.",
+        "Read the \"New page draft\" carefully. The page has not been created yet.",
+        "Tick the box to say you have reviewed it, then click \"Confirm\"."
+      ]
+    },
+    "createTemplate": {
+      "title": "Create a template from a page",
+      "steps": [
+        "Open the page you want to reuse, click … in the top right corner and choose \"Save as template\".",
+        "Enter a name and description, pick a \"Visibility\" option, then click \"Save template\".",
+        "Click the workspace name at the top of the sidebar, choose \"Creator Studio\" and open \"My templates\" to review it.",
+        "If you edit the source page later, open the \"Versions\" tab of the template and click \"Create new version\" to update it."
+      ]
+    },
+    "publishTemplate": {
+      "title": "List a template on the marketplace",
+      "steps": [
+        "In \"Creator Studio\", open the template, go to the \"Versions\" tab and click \"Publish\" on the version you want to release.",
+        "Switch to the \"Marketplace\" tab and click \"Set up listing\".",
+        "Fill in the details, choose a preview and a price, then click \"Save changes\".",
+        "Under \"Marketplace release\", pick a version and categories, then click the \"Release\" button.",
+        "Review the summary and confirm. The template is now public. To take it down, click \"Unpublish\"."
+      ]
+    },
+    "creatorProfile": {
+      "title": "Creator profile and analytics",
+      "steps": [
+        "In \"Creator Studio\", open \"Profile\", fill in \"Handle\" and \"Display name\", then click \"Create profile\".",
+        "Upload an avatar and a cover image. Both unlock after the profile is created.",
+        "Click \"View public profile\" to see the page other people see.",
+        "Open \"Analytics\" to see views, uses, purchases and earnings for each template."
+      ]
+    }
+  }
+}

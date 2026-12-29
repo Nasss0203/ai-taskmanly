@@ -400,3 +400,16 @@ def test_ollama_success_log_tolerates_missing_timing(caplog) -> None:
     with caplog.at_level("INFO"):
         asyncio.run(run_test())
     assert "prompt_tokens=- completion_tokens=- prompt_ms=- generate_ms=- load_ms=- done_reason=-" in caplog.text
+
+
+@pytest.mark.parametrize(("done_reason", "truncated"), [("length", True), ("stop", False), (None, False)])
+def test_ollama_marks_text_cut_by_the_token_limit(done_reason: str | None, truncated: bool) -> None:
+    async def run_test() -> None:
+        transport = httpx.MockTransport(lambda request: httpx.Response(
+            200, json={"message": {"content": "x"}, "done_reason": done_reason},
+        ))
+        async with httpx.AsyncClient(transport=transport, base_url="http://ollama.test") as client:
+            result = await OllamaProvider("http://unused.test", "m", 1, client).generate("system", "user")
+        assert result.truncated is truncated
+
+    asyncio.run(run_test())
