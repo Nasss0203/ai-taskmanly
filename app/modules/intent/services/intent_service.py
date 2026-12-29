@@ -98,7 +98,8 @@ class IntentService:
         if isinstance(classification, IntentResult) and classification.intent == 'PAGE_QUESTION':
             return classification
         if classification.intent == 'GENERAL_QUESTION':
-            return result('GENERAL_QUESTION') if general_question_allowed(request) else result('OTHER')
+            follows_up = request.afterAnswer and asks_for_more(request)
+            return result('GENERAL_QUESTION') if follows_up or general_question_allowed(request) else result('OTHER')
         # M7 (H1): "tìm trang có nói về X rồi thêm …" starts like a read-only
         # request but edits the Page it finds.
         if classification.intent == 'MODIFY_PAGE' and content_page_reference(source) is not None:
